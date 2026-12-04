@@ -2109,7 +2109,7 @@ function renderTripPage(){
     ${t.split ? `<div class="cat-top muted" style="font-size:12px;margin-top:4px"><span>ยอดรวมทั้งกลุ่ม</span><span>${money(c.group)}</span></div>` : ''}</div></div>
   <div class="ms-grid">
     <div class="ms-box"><small>เฉลี่ย/วัน</small><b>${days ? money(Math.round(c.mine / days)) : '—'}</b></div>
-    <div class="ms-box"><small>ต่อคน</small><b>${money(Math.round((t.split ? c.group : c.mine) / Math.max(heads,1)))}</b><small>${t.split ? 'ทั้งกลุ่ม ÷ ' + heads : heads > 1 ? '÷ ' + heads + ' คน' : ''}</small></div>
+    ${t.split ? `<div class="ms-box"><small>เฉลี่ยต่อคน</small><b>${money(Math.round(c.group / Math.max(heads,1)))}</b><small>ทั้งกลุ่ม ÷ ${heads}</small></div>` : `<div class="ms-box"><small>ผู้ร่วมทริป</small><b>${heads} คน</b><small>เราจ่ายทั้งหมด</small></div>`}
     <div class="ms-box"><small>รายการ</small><b>${txs.length}</b></div></div>`;
   // กระเป๋าเงิน
   for (const w of wallet){
