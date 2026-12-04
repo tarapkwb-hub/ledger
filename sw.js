@@ -1,5 +1,5 @@
 /* Service Worker: ทำให้แอปเปิดได้แม้ไม่มีอินเทอร์เน็ต · อัปเดตไฟล์แอปแล้วให้เปลี่ยน VERSION ทุกครั้ง */
-const VERSION = 'ledger-v6.0.0';
+const VERSION = 'ledger-v6.0.1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'];
 const RUNTIME = VERSION + '-rt';
