@@ -774,7 +774,10 @@ function parseOne(s, today, opts){
     qm = txt.match(new RegExp('(?:' + QTY_UNIT + ')?ละ\\s*(' + NUMSEQ + ')(?:\\s*(?:บาท|บ\\.))?\\s*(' + NUMSEQ + ')(?:' + QTY_UNIT + ')'));
     if (qm){ const p = wordsToNumber(qm[1]), q = wordsToNumber(qm[2]); if (q > 0 && p > 0){ amount = q * p; calc = `${q} × ${p}`; txt = txt.replace(qm[0], ' '); } }
   }
-if (amount === ''){ const pn = comp ? comp.n : (opts.people || 0); let per = txt.match(new RegExp('(?:คนละ|หัวละ|ต่อคน|ต่อหัว)\\s*(' + NUMSEQ + ')')); if (!per) per = txt.match(new RegExp('(' + NUMSEQ + ')\\s*(?:บาท|บ\\.|เยน|วอน|หยวน|ยูโร|ดอลลาร์)?\\s*(?:ต่อคน|ต่อหัว|/คน)')); const nm = txt.match(new RegExp('(' + NUMSEQ + ')\\s*คน(?!ละ)')); const n = nm ? Math.round(wordsToNumber(nm[1])) : pn; if (per && n >= 2){ const p = wordsToNumber(per[1]); if (p > 0){ amount = p * n; calc = `${n} คน × ${p}`; txt = txt.replace(per[0], ' '); if (nm) txt = txt.replace(nm[0], ' '); } } }
+  if (amount === '' && comp){
+    qm = txt.match(new RegExp('คนละ\\s*(' + NUMSEQ + ')(?:\\s*(?:บาท|บ\\.))?'));
+    if (qm){ const p = wordsToNumber(qm[1]); if (p > 0){ amount = p * comp.n; calc = `${comp.n} คน × ${p}`; txt = txt.replace(qm[0], ' '); } }
+  }
   if (amount === ''){
     const cands = moneyCands(txt);
     const pool = cands.filter(c => c.ok).length ? cands.filter(c => c.ok) : cands;
@@ -2323,9 +2326,9 @@ async function handleText(text){
     if (trip === undefined) return;
     body = ref.clean || t;
   } else trip = liveOn();
-  if (trip && typeof trip !== 'object') trip = null; people: membersOf(trip).length || +trip.people || 0} : {});
-const items = parseSpeech(body, today, trip ? {noTreat:true, forceExpense:true,
-                                               
+  if (trip && typeof trip !== 'object') trip = null;
+
+  const items = parseSpeech(body, today, trip ? {noTreat:true, forceExpense:true} : {});
   if (!items.length){ if (trip) openTrip(trip.id); else toast('ไม่เข้าใจข้อความ ลองพิมพ์เช่น “กาแฟ 65 บาท”'); return; }
   const live = trip && tripStatus(trip) === 'live';
   const mem = trip ? membersOf(trip) : [];
