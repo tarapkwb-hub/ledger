@@ -217,6 +217,22 @@ button{font-family:inherit}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.card[data-ck] > .card-h{cursor:pointer;user-select:none}
+.card[data-ck] > .card-h h3::before{content:'▾';display:inline-block;width:16px;color:var(--muted);font-size:13px;transition:transform .15s}
+.card.collapsed > .card-h h3::before{transform:rotate(-90deg)}
+.card.collapsed > *:not(.card-h){display:none!important}
+.card.collapsed > .card-h{margin-bottom:0}
+.card-h .csum{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px;white-space:nowrap}
+.card:not(.collapsed) .card-h .csum{display:none}
+.more-btn{display:block;width:100%;margin-top:6px;border:1px dashed var(--line);background:none;color:var(--pri);border-radius:12px;padding:9px;font:inherit;font-size:13px;cursor:pointer}
+.day-h{cursor:pointer;user-select:none}
+.day-h .dchev{display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+.day-h.closed .dchev{transform:rotate(-90deg)}
+.yr-grp > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:8px 6px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.yr-grp > summary::-webkit-details-marker{display:none}
+.yr-grp > summary::before{content:'▸';margin-right:6px}
+.yr-grp[open] > summary::before{content:'▾'}
+.list-tools{display:flex;gap:6px;justify-content:flex-end;margin:4px 0}
 </style>
 </head>
 <body>
@@ -260,39 +276,39 @@ button{font-family:inherit}
     <div class="hint" id="learnInfo"></div>
   </section>
 
-  <section class="card" id="acctCard" hidden>
-    <div class="card-h"><h3>🏦 บัญชี</h3><button type="button" class="link-btn" id="acctAddBtn">＋ เพิ่มบัญชี</button></div>
+  <section class="card" data-ck="acct" id="acctCard" hidden>
+    <div class="card-h"><h3>🏦 บัญชี<span class="csum" id="csum-acct"></span></h3><button type="button" class="link-btn" id="acctAddBtn">＋ เพิ่มบัญชี</button></div>
     <div id="acctList"></div>
   </section>
 
-  <section class="card" id="coCard" hidden>
-    <div class="card-h"><h3>🏢 สำรองจ่าย รอเบิก</h3><button type="button" class="link-btn" id="claimBtn">บันทึกว่าเบิกแล้ว</button></div>
+  <section class="card" data-ck="co" id="coCard" hidden>
+    <div class="card-h"><h3>🏢 สำรองจ่าย รอเบิก<span class="csum" id="csum-co"></span></h3><button type="button" class="link-btn" id="claimBtn">บันทึกว่าเบิกแล้ว</button></div>
     <div id="coList"></div>
   </section>
 
-  <section class="card" id="loanCard" hidden>
-    <div class="card-h"><h3>🤲 ให้ยืม (ยอดค้างรับ)</h3></div>
+  <section class="card" data-ck="loan" id="loanCard" hidden>
+    <div class="card-h"><h3>🤲 ให้ยืม (ยอดค้างรับ)<span class="csum" id="csum-loan"></span></h3></div>
     <div id="loanList"></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>📊 สรุปเดือน</h3><span class="muted" id="msTitle"></span></div>
+  <section class="card" data-ck="month">
+    <div class="card-h"><h3>📊 สรุปเดือน<span class="csum" id="csum-month"></span></h3><span class="muted" id="msTitle"></span></div>
     <div id="monthSum"></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>🎯 งบประมาณ</h3><button type="button" class="link-btn" id="budgetBtn">ตั้งงบ</button></div>
+  <section class="card" data-ck="budget">
+    <div class="card-h"><h3>🎯 งบประมาณ<span class="csum" id="csum-budget"></span></h3><button type="button" class="link-btn" id="budgetBtn">ตั้งงบ</button></div>
     <div class="muted small-t" id="budgetTitle"></div>
     <div id="budgetList"></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>แนวโน้ม</h3><span class="muted" id="trendTitle"></span></div>
+  <section class="card" data-ck="trend">
+    <div class="card-h"><h3>แนวโน้ม<span class="csum" id="csum-trend"></span></h3><span class="muted" id="trendTitle"></span></div>
     <div class="chart-box"><canvas id="trendChart"></canvas></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>แยกตามหมวด</h3>
+  <section class="card" data-ck="cat">
+    <div class="card-h"><h3>แยกตามหมวด<span class="csum" id="csum-cat"></span></h3>
       <div class="seg small" id="catTypeSeg"><button type="button" data-t="expense" class="on">รายจ่าย</button><button type="button" data-t="income">รายรับ</button></div>
     </div>
     <div class="crumb" id="catCrumb" hidden></div>
@@ -300,25 +316,26 @@ button{font-family:inherit}
     <div id="catList"></div>
   </section>
 
-  <section class="card" id="tripsCard">
-    <div class="card-h"><h3>✈️ ทริป</h3><button type="button" class="link-btn" id="tripAddBtn">＋ สร้างทริป</button></div>
+  <section class="card" data-ck="trips" id="tripsCard">
+    <div class="card-h"><h3>✈️ ทริป<span class="csum" id="csum-trips"></span></h3><button type="button" class="link-btn" id="tripAddBtn">＋ สร้างทริป</button></div>
     <div id="tripList"></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>🧾 ลดหย่อนภาษี</h3><span class="muted" id="taxTitle"></span></div>
+  <section class="card" data-ck="tax">
+    <div class="card-h"><h3>🧾 ลดหย่อนภาษี<span class="csum" id="csum-tax"></span></h3><span class="muted" id="taxTitle"></span></div>
     <div id="taxList"></div>
   </section>
 
-  <section class="card">
-    <div class="card-h"><h3>🔁 รายการประจำ</h3><button type="button" class="link-btn" id="recAddBtn">＋ เพิ่ม</button></div>
+  <section class="card" data-ck="rec">
+    <div class="card-h"><h3>🔁 รายการประจำ<span class="csum" id="csum-rec"></span></h3><button type="button" class="link-btn" id="recAddBtn">＋ เพิ่ม</button></div>
     <div id="recList"></div>
   </section>
 
-  <section class="card" id="listCard">
-    <div class="card-h"><h3>รายการ</h3><span id="filterChip"></span></div>
+  <section class="card" data-ck="list" id="listCard">
+    <div class="card-h"><h3>รายการ<span class="csum" id="csum-list"></span></h3><span id="filterChip"></span></div>
     <div class="search"><span aria-hidden="true">🔍</span><input id="searchBox" type="search" placeholder="ค้นหา ชื่อร้าน / บันทึก / หมวด / ทริป / บัญชี / จำนวนเงิน" autocomplete="off"><button type="button" id="searchClear" aria-label="ล้างคำค้น" hidden>✕</button></div>
     <div class="search-sum" id="searchSum" hidden aria-live="polite"></div>
+    <div class="list-tools"><button type="button" class="link-btn" id="dayAllBtn">ย่อทุกวัน</button></div>
     <div id="txList"></div>
   </section>
 </div>
@@ -506,7 +523,7 @@ button{font-family:inherit}
     <div class="sec-t">🔒 ความปลอดภัย</div>
     <button type="button" class="secondary" id="pinBtn">ตั้ง PIN ล็อกแอป</button>
     <button type="button" class="secondary" id="installBtn" hidden>📲 ติดตั้งแอปลงหน้าจอหลัก</button>
-    <div class="hint" style="text-align:center">เวอร์ชัน 7.0</div>
+    <div class="hint" style="text-align:center">เวอร์ชัน 7.1</div>
   </div>
 </div>
 
@@ -1719,6 +1736,18 @@ function periodLabel(){
   return 'ปี ' + a.toLocaleDateString('th-TH',{year:'numeric'});
 }
 
+/* ================= ย่อ/ขยาย ================= */
+const CK = 'pwa_collapsed', MORE_N = 5;
+const UI = { more:new Set(), dayClosed:new Set(), dayAll:false };
+function applyCollapsed(){ const c = jget(CK, {}); document.querySelectorAll('.card[data-ck]').forEach(el => el.classList.toggle('collapsed', !!c[el.dataset.ck])); }
+function toggleCard(k){ const c = jget(CK, {}); c[k] = !c[k]; if (!c[k]) delete c[k]; jset(CK, c); applyCollapsed(); }
+function csum(k, txt){ const el = $('#csum-' + k); if (el) el.textContent = txt ? '· ' + txt : ''; }
+/** แสดงแค่ MORE_N แถวแรก ที่เหลือซ่อนไว้หลังปุ่ม */
+function limitRows(key, rows, n){
+  n = n || MORE_N;
+  if (rows.length <= n || UI.more.has(key)) return rows.join('') + (rows.length > n ? `<button type="button" class="more-btn" data-more="${key}">ย่อ ▴</button>` : '');
+  return rows.slice(0, n).join('') + `<button type="button" class="more-btn" data-more="${key}">ดูอีก ${rows.length - n} รายการ ▾</button>`;
+}
 /* ================= แสดงผลหน้าหลัก ================= */
 function render(){
   $('#periodLabel').textContent = periodLabel();
@@ -1731,6 +1760,22 @@ function render(){
   $('#balance').textContent = money(inc - exp);
   const parts = [renderBanner, renderAccts, renderCo, renderLoans, renderMonthSum, renderBudgets, renderTrend, () => renderCats(P), renderTrips, renderTax, renderRec, () => renderList(P)];
   for (const f of parts){ try { f(); } catch(e){ console.error(e); } }
+  try { renderSummaries(P, inc, exp); } catch(e){ console.error(e); }
+  applyCollapsed();
+}
+function renderSummaries(P, inc, exp){
+  const b = balances();
+  csum('acct', S.accts.length ? 'รวม ' + money(visibleAccts().filter(a => !/บริษัท/.test(a.kind)).reduce((s, a) => s + (b[a.id] || 0), 0)) : '');
+  const pend = S.tx.filter(coPending); csum('co', pend.length ? pend.length + ' รายการ ' + money(pend.reduce((s,t) => s + +t.amount, 0)) : '');
+  const lp = loanPeople().map(loanOutstanding).filter(v => v > 0.5); csum('loan', lp.length ? lp.length + ' คน ' + money(lp.reduce((a,c) => a + c, 0)) : '');
+  csum('month', 'จ่าย ' + money(exp));
+  csum('budget', Object.keys(S.budgets).length ? Object.keys(S.budgets).length + ' งบ' : '');
+  csum('trend', 'รับ ' + money(inc) + ' · จ่าย ' + money(exp));
+  csum('cat', (S._catRows || []).length + ' หมวด');
+  const up = S.trips.filter(t => tripStatus(t) !== 'past').length; csum('trips', S.trips.length + ' ทริป' + (up ? ' · ' + up + ' ที่จะถึง' : ''));
+  csum('tax', ($('#taxList .cat-row.total span:last-child') || {}).textContent || '');
+  csum('rec', S.rec.length ? S.rec.length + ' รายการ' : '');
+  csum('list', P.length.toLocaleString('th-TH') + ' รายการ');
 }
 
 function bannerTrip(){
@@ -1758,6 +1803,8 @@ function acctRowHtml(a, bal){
     <div class="cat-info"><div class="cat-top"><span>${esc(a.name)}${a.main ? ' <span class="tag next">หลัก</span>' : ''}</span><span class="${bal < 0 ? 'up' : ''}">${money(bal)}</span></div>
     <div class="muted small-t">${esc(a.kind || '')}</div></div><span class="chev">›</span></div>`;
 }
+let _au = {ver:-1, m:{}};
+function acctUse(){ if (_au.ver !== S.ver){ const m = {}; for (const t of S.tx){ if (t.acct) m[t.acct] = (m[t.acct] || 0) + 1; if (t.acct2) m[t.acct2] = (m[t.acct2] || 0) + 1; } _au = {ver:S.ver, m}; } return _au.m; }
 function renderAccts(){
   $('#acctCard').hidden = false;
   const b = balances();
@@ -1766,7 +1813,7 @@ function renderAccts(){
   const own = vis.filter(a => !/บริษัท/.test(a.kind));
   const total = own.reduce((s, a) => s + (b[a.id] || 0), 0);
   $('#acctList').innerHTML = `<div class="cat-row total">${icoHtml({i:'🧮', c:'#6d5efc'})}<div class="cat-info"><div class="cat-top"><span>รวมทุกบัญชี</span><span>${money(total)}</span></div><div class="muted small-t">ไม่รวมบัตรบริษัท · บัตรเครดิตติดลบ = ยอดค้างชำระ</div></div></div>` +
-    vis.map(a => acctRowHtml(a, b[a.id] || 0)).join('') +
+    limitRows('acct', vis.slice().sort((x, y) => (y.main - x.main) || (acctUse()[y.id] || 0) - (acctUse()[x.id] || 0)).map(a => acctRowHtml(a, b[a.id] || 0))) +
     (hid.length ? `<details><summary class="lbl-t" style="cursor:pointer">บัญชีที่ซ่อน (${hid.length})</summary>${hid.map(a => acctRowHtml(a, b[a.id] || 0)).join('')}</details>` : '');
 }
 
@@ -1784,7 +1831,7 @@ function renderCo(){
   $('#claimBtn').hidden = !pend.length;
   $('#coList').innerHTML = `<div class="cat-row total" data-cat="${esc(COMPANY)}" role="button" tabindex="0">${icoHtml({i:'🏢', c:'#0f766e'})}<div class="cat-info"><div class="cat-top"><span>รอเบิก ${pend.length} รายการ</span><span class="amt co">${money(sum)}</span></div>
     <div class="muted small-t">${nb.length ? `📝 ไม่มีใบเสร็จ ${nb.length} รายการ ${money(nb.reduce((s,t) => s + +t.amount, 0))}` : 'มีใบเสร็จครบ'}${direct ? ` · บริษัทจ่ายตรงเดือนนี้ ${money(direct)}` : ''}</div></div></div>` +
-    Object.entries(by).sort((a,b) => b[1]-a[1]).map(([k, v]) => `<div class="kv"><span>${catMeta(k).i} ${esc(k)}</span><span>${money(v)}</span></div>`).join('') +
+    limitRows('co', Object.entries(by).sort((a,b) => b[1]-a[1]).map(([k, v]) => `<div class="kv"><span>${catMeta(k).i} ${esc(k)}</span><span>${money(v)}</span></div>`)) +
     `<div class="hint">ค่าใช้จ่ายบริษัทไม่นับในรายจ่ายส่วนตัวและงบ · แตะเพื่อดูรายการ</div>`;
 }
 
@@ -1795,9 +1842,9 @@ function renderLoans(){
   $('#loanCard').hidden = !rows.length;
   if (!rows.length) return;
   const total = rows.reduce((s, x) => s + x.v, 0);
-  $('#loanList').innerHTML = `<div class="kv"><span>ยอดค้างรับรวม</span><b>${money(total)}</b></div>` + rows.map(x => `<div class="acct-row">${icoHtml({i:'🤲', c:'#e879f9'})}
+  $('#loanList').innerHTML = `<div class="kv"><span>ยอดค้างรับรวม</span><b>${money(total)}</b></div>` + limitRows('loan', rows.map(x => `<div class="acct-row">${icoHtml({i:'🤲', c:'#e879f9'})}
     <div class="cat-info"><div class="cat-top"><span>${esc(x.p)}</span><span>${money(x.v)}</span></div></div>
-    <button type="button" class="link-btn" data-repay="${esc(x.p)}">รับคืน</button></div>`).join('') +
+    <button type="button" class="link-btn" data-repay="${esc(x.p)}">รับคืน</button></div>`)) +
     `<div class="hint">ให้ยืมไม่นับเป็นรายจ่าย · พูดว่า “${esc(rows[0].p)} คืนเงิน ${Math.round(rows[0].v)}” เพื่อปิดยอด</div>`;
 }
 
@@ -1855,7 +1902,7 @@ function renderBudgets(){
     return `<div class="cat-row ${total ? 'total' : ''}"${indent} ${total ? '' : `data-cat="${esc(r.cat)}" role="button" tabindex="0"`}>
     ${icoHtml(m)}<div class="cat-info"><div class="cat-top"><span>${esc(total ? 'รวมทุกงบ' : r.cat)}${subOf}</span><span>${money(r.sp)} <span class="muted">/ ${money(r.bud)}</span></span></div>${budgetBar(r.sp, r.bud)}</div></div>`;
   };
-  $('#budgetList').innerHTML = (order.length > 1 ? row({sp:ts, bud:tb}, true) : '') + order.map(r => row(r, false)).join('');
+  $('#budgetList').innerHTML = (order.length > 1 ? row({sp:ts, bud:tb}, true) : '') + limitRows('budget', order.map(r => row(r, false)));
 }
 function budgetAlerts(list){
   const msgs = [], seen = new Set();
@@ -2025,7 +2072,7 @@ function renderCats(P){
       });
     } else { const ch = S.charts.donut; ch.data.labels = labels; ch.data.datasets[0].data = data; ch.data.datasets[0].backgroundColor = colors; ch.options.plugins.tooltip.enabled = !!rows.length; ch.update(); }
   }
-  let html = rows.length ? rows.map(([name, v]) => {
+  let html = rows.length ? limitRows('cat' + (S.catGroup || ''), rows.map(([name, v]) => {
     const m = catMeta(name), pct = total ? v.sum / total * 100 : 0;
     const label = S.catGroup && name === S.catGroup ? 'ไม่ระบุหมวดย่อย' : name;
     const subCount = !S.catGroup ? new Set(list.filter(t => gOf(t) === name).map(t => t.category)).size : 0;
@@ -2034,7 +2081,7 @@ function renderCats(P){
       ${icoHtml(m)}<div class="cat-info"><div class="cat-top"><span>${esc(label)}</span><span>${money(v.sum)}</span></div>
       <div class="cat-top muted" style="font-size:12px"><span>${v.n} รายการ${subCount > 1 ? ` · ${subCount} หมวดย่อย` : ''}${tripN ? ` · ${tripN} ทริป` : ''}</span><span>${pct.toFixed(1)}%</span></div>
       <div class="bar"><i style="width:${pct}%;background:${m.c}"></i></div></div>${!S.catGroup || name === TRAVEL_CAT ? '<span class="chev">›</span>' : ''}</div>`;
-  }).join('') : `<div class="empty">ไม่มี${S.catType === 'expense' ? 'รายจ่าย' : 'รายรับ'}ในช่วงนี้</div>`;
+  })) : `<div class="empty">ไม่มี${S.catType === 'expense' ? 'รายจ่าย' : 'รายรับ'}ในช่วงนี้</div>`;
   if (S.filterCat === TRAVEL_CAT){
     const tr = {};
     list.filter(t => t.category === TRAVEL_CAT).forEach(t => { const k = t.trip || '_none'; tr[k] = (tr[k] || 0) + (+t.amount || 0); });
@@ -2070,7 +2117,10 @@ function renderTrips(){
   const list = sortedTrips();
   if (!list.length){ $('#tripList').innerHTML = '<div class="empty">ยังไม่มีทริป · พูดว่า “จะไปญี่ปุ่น เมษา ปีหน้า” หรือแตะ ＋ สร้างทริป</div>'; return; }
   const past = list.filter(t => tripStatus(t) === 'past'), now = list.filter(t => tripStatus(t) !== 'past');
-  $('#tripList').innerHTML = now.map(tripRowHtml).join('') + (past.length ? `<details ${now.length ? '' : 'open'}><summary class="lbl-t" style="cursor:pointer">ทริปที่ผ่านมา (${past.length})</summary>${past.map(tripRowHtml).join('')}</details>` : '');
+  const byY = {}; past.forEach(t => { const y = (tripSortKey(t) || '').slice(0,4); (byY[y] = byY[y] || []).push(t); });
+  const yrs = Object.keys(byY).sort().reverse();
+  $('#tripList').innerHTML = limitRows('tripsNow', now.map(tripRowHtml)) + (past.length ? `<div class="lbl-t">ทริปที่ผ่านมา (${past.length})</div>` +
+    yrs.map(y => `<details class="yr-grp" data-yr="${y}" ${UI.more.has('yr' + y) ? 'open' : ''}><summary><span>ปี ${+y + 543}</span><span>${byY[y].length} ทริป · ${money(byY[y].reduce((s, t) => s + tripCost(t.id).mine, 0))}</span></summary>${byY[y].map(tripRowHtml).join('')}</details>`).join('') : '');
 }
 
 /* ---- รายการ + ค้นหา ---- */
@@ -2123,11 +2173,13 @@ function renderList(P){
   let html = '';
   for (const [d, arr] of Object.entries(groups)){
     const net = arr.reduce((s,t) => s + (cInc(t) ? +t.amount : cExp(t) ? -t.amount : 0), 0);
-    html += `<div class="day-h"><span>${parseD(d).toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'short', year:'2-digit'})}</span><span>${net >= 0 ? '+' : ''}${money(net)}</span></div>`;
-    html += arr.map(t => txRowHtml(t, pend, false)).join('');
+    const closed = UI.dayAll ? !UI.dayClosed.has(d) : UI.dayClosed.has(d);
+    html += `<div class="day-h ${closed ? 'closed' : ''}" data-day="${d}"><span><span class="dchev">▾</span>${parseD(d).toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'short', year:'2-digit'})}${closed ? ` · ${arr.length} รายการ` : ''}</span><span>${net >= 0 ? '+' : ''}${money(net)}</span></div>`;
+    if (!closed) html += arr.map(t => txRowHtml(t, pend, false)).join('');
   }
   if (L.length > LIMIT) html += `<div class="empty">แสดง ${LIMIT} รายการล่าสุดจาก ${L.length.toLocaleString('th-TH')} · ใช้ช่องค้นหาเพื่อหารายการเก่า</div>`;
   $('#txList').innerHTML = html;
+  $('#dayAllBtn').textContent = UI.dayAll ? 'ขยายทุกวัน' : 'ย่อทุกวัน';
 }
 /* ================= ฟอร์มรายการ ================= */
 function tripChoices(cur){
@@ -3032,6 +3084,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= Events ================= */
+document.addEventListener('click', e => {
+  const mb = e.target.closest('[data-more]');
+  if (mb){ const k = mb.dataset.more; UI.more.has(k) ? UI.more.delete(k) : UI.more.add(k); render(); return; }
+  const h = e.target.closest('.card[data-ck] > .card-h');
+  if (h && !e.target.closest('button,select,input,a,.seg')){ toggleCard(h.parentElement.dataset.ck); return; }
+  const dh = e.target.closest('.day-h[data-day]');
+  if (dh){ const d = dh.dataset.day; UI.dayClosed.has(d) ? UI.dayClosed.delete(d) : UI.dayClosed.add(d); renderList(S.tx.filter(t => inPeriod(t.date))); }
+});
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('yr-grp')){ const k = 'yr' + d.dataset.yr; d.open ? UI.more.add(k) : UI.more.delete(k); } }, true);
 function on(sel, ev, fn){ const el = $(sel); if (el) el.addEventListener(ev, fn); }
 on('#viewSeg', 'click', e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; render(); });
 on('#prevBtn', 'click', () => shiftPeriod(-1));
@@ -3071,6 +3132,7 @@ on('#txList', 'click', e => { const r = e.target.closest('[data-edit]'); if (r) 
 on('#txList', 'keydown', e => { const r = e.target.closest('[data-edit]'); if (r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openEdit(r); } });
 let searchT;
 on('#searchBox', 'input', e => { clearTimeout(searchT); searchT = setTimeout(() => { S.q = e.target.value.slice(0, 60); renderList(S.tx.filter(t => inPeriod(t.date))); }, 200); });
+on('#dayAllBtn', 'click', () => { UI.dayAll = !UI.dayAll; UI.dayClosed.clear(); renderList(S.tx.filter(t => inPeriod(t.date))); });
 on('#searchClear', 'click', () => { $('#searchBox').value = ''; S.q = ''; render(); });
 on('#sendBtn', 'click', () => { const v = $('#quickText').value.trim(); if (v) handleText(v).catch(err => toast('เกิดข้อผิดพลาด: ' + err.message)); else $('#quickText').focus(); });
 on('#quickText', 'keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#sendBtn').click(); } });
