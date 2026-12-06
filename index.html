@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f4f5fb;--card:#fff;--text:#1f2340;--muted:#8a8fa8;--line:#eceef5;--in:#10b981;--out:#f43f5e;--pri:#6d5efc;--warn:#f59e0b;--trip:#06b6d4;--shadow:0 6px 24px rgba(40,40,90,.08)}
+:root{--bg:#f4f5fb;--card:#fff;--text:#1f2340;--muted:#8a8fa8;--line:#eceef5;--in:#10b981;--out:#f43f5e;--pri:#6d5efc;--warn:#f59e0b;--trip:#06b6d4;--co:#0f766e;--shadow:0 6px 24px rgba(40,40,90,.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--text:#eef0ff;--muted:#9aa0bf;--line:#262b44;--shadow:0 6px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior-y:contain}
@@ -105,10 +105,11 @@ button{font-family:inherit}
 .tx-info div:last-child{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amt{font-weight:600;white-space:nowrap;text-align:right}
 .amt small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
-.amt.in{color:var(--in)}.amt.out{color:var(--out)}.amt.neu{color:var(--trip)}
+.amt.in{color:var(--in)}.amt.out{color:var(--out)}.amt.neu{color:var(--trip)}.amt.co{color:var(--co)}.amt.xf{color:var(--muted)}
 .badge{font-size:11px}
 .badge.wait{color:var(--warn);font-weight:500}
 .badge.est{color:var(--warn)}
+.badge.co{color:var(--co);font-weight:500}
 .del{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:6px;border-radius:8px}
 .del:hover{background:var(--bg);color:var(--out)}
 .empty{text-align:center;color:var(--muted);padding:20px 0;font-size:14px;line-height:1.6}
@@ -117,8 +118,8 @@ button{font-family:inherit}
 .ms-box small{display:block;color:var(--muted);font-size:11px}
 .ms-box b{font-size:15px;white-space:nowrap}
 .up{color:var(--out)}.down{color:var(--in)}
-.trip-row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:14px;cursor:pointer}
-.trip-row:hover{background:var(--bg)}
+.trip-row,.acct-row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:14px;cursor:pointer}
+.trip-row:hover,.acct-row:hover{background:var(--bg)}
 .trip-flag{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:#06b6d41f;flex:none}
 .tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;background:var(--bg);color:var(--muted);margin-left:4px;vertical-align:middle}
 .tag.live{background:#10b98122;color:var(--in)}
@@ -147,7 +148,8 @@ button{font-family:inherit}
 .sheet .seg button.on{background:var(--card)}
 .sheet .seg button.on[data-t=expense]{color:var(--out)}
 .sheet .seg button.on[data-t=income]{color:var(--in)}
-.sheet .seg button.on[data-p]{color:var(--pri)}
+.sheet .seg button.on[data-t=transfer]{color:var(--pri)}
+.sheet .seg button.on[data-p],.sheet .seg button.on[data-cl]{color:var(--co)}
 .amount-box{display:flex;align-items:center;gap:6px;margin:14px 0 8px;border-bottom:2px solid var(--line);padding-bottom:6px}
 .amount-box span{font-size:22px;color:var(--muted);white-space:nowrap}
 .amount-box input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:34px;font-weight:600;outline:none}
@@ -164,16 +166,20 @@ button{font-family:inherit}
 .cat-opt.on{border-color:var(--pri);background:var(--bg)}
 .cat-opt.whole .app-ico{outline:2px dashed var(--line);outline-offset:-2px}
 .sel-cat{margin-top:10px;font-size:13px;background:var(--bg);border-radius:12px;padding:8px 12px}
-.trip-box{border:2px solid #06b6d455;border-radius:16px;padding:10px 12px;margin-top:10px}
+.trip-box,.co-box{border:2px solid #06b6d455;border-radius:16px;padding:10px 12px;margin-top:10px}
+.co-box{border-color:#0f766e55}
 .mem-row{display:flex;flex-wrap:wrap;gap:6px}
 .mem{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .mem.on{border-color:var(--trip);background:#06b6d41a;font-weight:600}
 .field{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
 .field input,.field select,.field textarea{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none}
+.field textarea{min-height:64px;resize:vertical;line-height:1.5}
+.cnt{float:right;font-size:11px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:70px 1fr;gap:10px}
 .primary{width:100%;margin-top:18px;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,#6d5efc,#9b5cff);cursor:pointer}
 .primary.trip{background:linear-gradient(135deg,#06b6d4,#6d5efc)}
+.primary.co{background:linear-gradient(135deg,#0f766e,#06b6d4)}
 .primary:disabled{opacity:.6}
 .secondary{width:100%;margin-top:10px;border:1.5px solid var(--line);background:none;color:var(--text);border-radius:16px;padding:12px;font:inherit;font-size:15px;cursor:pointer}
 .danger{width:100%;margin-top:10px;border:1.5px solid var(--out);background:none;color:var(--out);border-radius:16px;padding:12px;font:inherit;font-size:15px;cursor:pointer}
@@ -182,6 +188,9 @@ button{font-family:inherit}
 .src{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);margin-top:12px}
 .info-box{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:12px}
 .sec-t{font-size:14px;font-weight:600;margin:16px 0 6px}
+.chk-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.chk-row input{accent-color:var(--co);width:18px;height:18px;flex:none}
+.chk-row .cat-info div:last-child{color:var(--muted);font-size:12px}
 .bud-grp{border-bottom:1px solid var(--line)}
 .bud-grp summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;list-style:none}
 .bud-grp summary::-webkit-details-marker{display:none}
@@ -204,6 +213,7 @@ button{font-family:inherit}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
 .pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:26px;cursor:pointer}
 .pad button.txt{font-size:13px;background:none}
+.loading{position:fixed;inset:0;z-index:90;background:rgba(10,10,30,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;text-align:center;padding:24px}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
@@ -245,9 +255,24 @@ button{font-family:inherit}
       <button type="button" class="send" id="sendBtn" aria-label="บันทึก">➤</button>
     </div>
     <div class="trip-banner" id="tripBanner" hidden></div>
-    <div class="hint">🎙️ แตะ 🎤 หรือไมค์บน<b>คีย์บอร์ด</b> เช่น “ข้าว 50 กาแฟ 60” · “จะไปญี่ปุ่น เมษา ปีหน้า” · “ตั๋วเครื่องบินคนละ 18,000 ทริปญี่ปุ่น” · “แลกเงิน 20,000 บาท ได้ 90,000 เยน” · ไม่มีเน็ตก็บันทึกได้</div>
+    <div class="hint">🎙️ แตะ 🎤 หรือไมค์บน<b>คีย์บอร์ด</b> เช่น “ข้าว 50 จ่าย UOB” · “สำรองจ่ายน้ำมัน 1,500 มีบิล” · “ให้ Ry ยืม 1,490” · “โอน 5,000 จาก UOB ไป เงินสด” · “จะไปญี่ปุ่น เมษา ปีหน้า” · ไม่มีเน็ตก็บันทึกได้</div>
     <label class="switch"><input type="checkbox" id="autoSave"> บันทึกทันทีโดยไม่ต้องยืนยัน</label>
     <div class="hint" id="learnInfo"></div>
+  </section>
+
+  <section class="card" id="acctCard" hidden>
+    <div class="card-h"><h3>🏦 บัญชี</h3><button type="button" class="link-btn" id="acctAddBtn">＋ เพิ่มบัญชี</button></div>
+    <div id="acctList"></div>
+  </section>
+
+  <section class="card" id="coCard" hidden>
+    <div class="card-h"><h3>🏢 สำรองจ่าย รอเบิก</h3><button type="button" class="link-btn" id="claimBtn">บันทึกว่าเบิกแล้ว</button></div>
+    <div id="coList"></div>
+  </section>
+
+  <section class="card" id="loanCard" hidden>
+    <div class="card-h"><h3>🤲 ให้ยืม (ยอดค้างรับ)</h3></div>
+    <div id="loanList"></div>
   </section>
 
   <section class="card">
@@ -292,7 +317,7 @@ button{font-family:inherit}
 
   <section class="card" id="listCard">
     <div class="card-h"><h3>รายการ</h3><span id="filterChip"></span></div>
-    <div class="search"><span aria-hidden="true">🔍</span><input id="searchBox" type="search" placeholder="ค้นหา ชื่อร้าน / บันทึก / หมวด / ทริป / จำนวนเงิน" autocomplete="off"><button type="button" id="searchClear" aria-label="ล้างคำค้น" hidden>✕</button></div>
+    <div class="search"><span aria-hidden="true">🔍</span><input id="searchBox" type="search" placeholder="ค้นหา ชื่อร้าน / บันทึก / หมวด / ทริป / บัญชี / จำนวนเงิน" autocomplete="off"><button type="button" id="searchClear" aria-label="ล้างคำค้น" hidden>✕</button></div>
     <div class="search-sum" id="searchSum" hidden aria-live="polite"></div>
     <div id="txList"></div>
   </section>
@@ -300,35 +325,49 @@ button{font-family:inherit}
 
 <button class="fab fab-add" id="addBtn" type="button" aria-label="เพิ่มรายการ">＋</button>
 
+<!-- ฟอร์มรายการ -->
 <div class="sheet-bg" id="sheetBg">
   <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
     <div class="sheet-h"><h3 id="sheetTitle">เพิ่มรายการ</h3><button type="button" class="del" id="closeSheet" aria-label="ปิด">✕</button></div>
-    <div class="seg" id="typeSeg"><button type="button" data-t="expense" class="on">🧾 รายจ่าย</button><button type="button" data-t="income">💰 รายรับ</button></div>
+    <div class="seg" id="typeSeg"><button type="button" data-t="expense" class="on">🧾 รายจ่าย</button><button type="button" data-t="income">💰 รายรับ</button><button type="button" data-t="transfer">🔄 โอน</button></div>
     <div class="amount-box"><span id="curSym">฿</span><input id="fAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><select id="fCur" aria-label="สกุลเงิน" hidden></select></div>
     <div class="thb-line" id="thbLine" hidden>≈ ฿<input id="fThb" type="number" inputmode="decimal" min="0" step="0.01" aria-label="ยอดเป็นบาท"><span id="thbInfo"></span></div>
-    <div class="lbl-t">✈️ ทริป</div>
-    <div class="grp-row" id="tripPick"></div>
-    <div id="normalPick">
-      <div class="lbl-t">หมวดหลัก</div>
-      <div class="grp-row" id="grpRow" role="listbox" aria-label="หมวดหลัก"></div>
-      <div class="lbl-t">หมวดย่อย <span class="small-t">(หรือ “ทั้งหมวด”)</span></div>
-      <div class="cat-grid" id="catGrid"></div>
+    <div id="xferWrap" hidden>
+      <div class="row2"><label class="field">จากบัญชี<select id="fFrom"></select></label><label class="field">ไปบัญชี<select id="fTo"></select></label></div>
+      <div class="hint">การโอนระหว่างบัญชี / จ่ายบัตรเครดิต / เติมเงิน ไม่นับเป็นรายรับหรือรายจ่าย</div>
     </div>
-    <div id="tripFields" class="trip-box" hidden>
-      <div class="lbl-t" style="margin-top:0">หมวดในทริป</div>
-      <div class="cat-grid" id="tcatGrid"></div>
-      <div id="payWrap">
-        <div class="lbl-t">จ่ายด้วย</div>
-        <div class="seg" id="paySeg" style="margin-top:0"><button type="button" data-p="cash" class="on">💵 เงินสดในกระเป๋า</button><button type="button" data-p="card">💳 บัตร/โอน</button></div>
+    <div id="catWrap">
+      <div id="tripPickWrap"><div class="lbl-t">✈️ ทริป</div><div class="grp-row" id="tripPick"></div></div>
+      <div id="normalPick">
+        <div class="lbl-t">หมวดหลัก</div>
+        <div class="grp-row" id="grpRow" role="listbox" aria-label="หมวดหลัก"></div>
+        <div class="lbl-t">หมวดย่อย <span class="small-t">(หรือ “ทั้งหมวด”)</span></div>
+        <div class="cat-grid" id="catGrid"></div>
       </div>
-      <div id="splitWrap" hidden>
-        <div class="lbl-t">ใครจ่าย</div><div class="mem-row" id="payerRow"></div>
-        <div class="lbl-t">หารกับ</div><div class="mem-row" id="shareRow"></div>
-        <div class="hint" id="shareInfo"></div>
+      <div id="tripFields" class="trip-box" hidden>
+        <div class="lbl-t" style="margin-top:0">หมวดในทริป</div>
+        <div class="cat-grid" id="tcatGrid"></div>
+        <label class="switch"><input type="checkbox" id="fCo"> 🏢 เป็นค่าใช้จ่ายบริษัท (ไม่นับในค่าใช้จ่ายทริปของเรา)</label>
+        <div id="payWrap">
+          <div class="lbl-t">จ่ายด้วย</div>
+          <div class="seg" id="paySeg" style="margin-top:0"><button type="button" data-p="cash" class="on">💵 เงินสดในกระเป๋า</button><button type="button" data-p="card">💳 บัตร/โอน</button></div>
+        </div>
+        <div id="splitWrap" hidden>
+          <div class="lbl-t">ใครจ่าย</div><div class="mem-row" id="payerRow"></div>
+          <div class="lbl-t">หารกับ</div><div class="mem-row" id="shareRow"></div>
+          <div class="hint" id="shareInfo"></div>
+        </div>
       </div>
+      <div id="claimWrap" class="co-box" hidden>
+        <div class="lbl-t" style="margin-top:0">🏢 สถานะเบิก</div>
+        <div class="seg" id="claimSeg" style="margin-top:0;flex-wrap:wrap"><button type="button" data-cl="มีใบเสร็จ">🧾 มีใบเสร็จ</button><button type="button" data-cl="ไม่มีใบเสร็จ">📝 ไม่มีใบเสร็จ</button><button type="button" data-cl="เบิกแล้ว">✅ เบิกแล้ว</button><button type="button" data-cl="บริษัทจ่ายตรง">🏢 บริษัทจ่ายตรง</button></div>
+        <div class="hint">ค่าใช้จ่ายบริษัทไม่นับในรายจ่ายส่วนตัวและงบ · แสดงใน “สำรองจ่าย รอเบิก” จนกว่าจะเบิกแล้ว</div>
+      </div>
+      <label class="field" id="loanWrap" hidden>ผู้ยืม<input id="fLoan" placeholder="เช่น Ry, ต้น" maxlength="30"></label>
+      <div class="sel-cat" id="selCat" aria-live="polite"></div>
     </div>
-    <div class="sel-cat" id="selCat" aria-live="polite"></div>
-    <label class="field">บันทึกช่วยจำ<input id="fNote" placeholder="เช่น ข้าวมันไก่ร้านประจำ"></label>
+    <label class="field" id="acctWrap" hidden>บัญชีที่จ่าย/รับ<select id="fAcct"></select></label>
+    <label class="field">บันทึกช่วยจำ <span class="cnt" id="noteCnt"></span><textarea id="fNote" rows="2" maxlength="1000" placeholder="เช่น ข้าวมันไก่ร้านประจำ"></textarea></label>
     <label class="field">วันที่<input id="fDate" type="date"></label>
     <label class="switch" id="fRecWrap"><input type="checkbox" id="fRec"> <span id="fRecLbl">🔁 ทำซ้ำทุกเดือน</span></label>
     <div class="src" id="fSrc" hidden></div>
@@ -337,6 +376,7 @@ button{font-family:inherit}
   </div>
 </div>
 
+<!-- หน้าทริป -->
 <div class="sheet-bg" id="tripBg">
   <div class="sheet tall" role="dialog" aria-labelledby="tpTitle">
     <div class="sheet-h"><h3 id="tpTitle">ทริป</h3><button type="button" class="del" id="tpClose" aria-label="ปิด">✕</button></div>
@@ -344,6 +384,7 @@ button{font-family:inherit}
   </div>
 </div>
 
+<!-- ฟอร์มทริป -->
 <div class="sheet-bg top" id="tfBg">
   <div class="sheet" role="dialog" aria-labelledby="tfTitle">
     <div class="sheet-h"><h3 id="tfTitle">✈️ สร้างทริป</h3><button type="button" class="del" id="tfClose" aria-label="ปิด">✕</button></div>
@@ -369,12 +410,14 @@ button{font-family:inherit}
     <label class="field" id="tfRateWrap"><span id="tfRateLbl">เรทโดยประมาณ</span><input id="tfRate" type="number" inputmode="decimal" min="0" step="0.0001" placeholder="ใช้เมื่อยังไม่ได้แลกเงิน"></label>
     <label class="switch"><input type="checkbox" id="tfSplit"> 🤝 หารค่าใช้จ่ายกับเพื่อนในทริปนี้</label>
     <label class="field" id="tfMemWrap" hidden>สมาชิก (คั่นด้วยเครื่องหมายจุลภาค · “เรา” = ตัวเรา)<input id="tfMembers" placeholder="เรา, ต้น, ฝน"></label>
+    <label class="field">บันทึก<textarea id="tfNote" rows="2" maxlength="1000"></textarea></label>
     <div class="hint">“กำลังอยู่ในทริป” จะเริ่มทำงานเมื่อใส่วันเริ่ม–วันกลับแล้วเท่านั้น</div>
     <button type="button" class="primary trip" id="tfSave">บันทึกทริป</button>
     <button type="button" class="danger" id="tfDelete" hidden>🗑 ลบทริปนี้</button>
   </div>
 </div>
 
+<!-- เลือกทริป -->
 <div class="sheet-bg top" id="chooseBg">
   <div class="sheet" role="dialog" aria-labelledby="chooseTitle">
     <div class="sheet-h"><h3 id="chooseTitle">เลือกทริป</h3><button type="button" class="del" id="chooseClose" aria-label="ปิด">✕</button></div>
@@ -385,6 +428,7 @@ button{font-family:inherit}
   </div>
 </div>
 
+<!-- กระเป๋าเงิน / รับคืนเงินยืม -->
 <div class="sheet-bg top2" id="wBg">
   <div class="sheet" role="dialog" aria-labelledby="wTitle">
     <div class="sheet-h"><h3 id="wTitle">💱 แลกเงิน</h3><button type="button" class="del" id="wClose" aria-label="ปิด">✕</button></div>
@@ -393,16 +437,53 @@ button{font-family:inherit}
   </div>
 </div>
 
+<!-- บัญชี -->
+<div class="sheet-bg top" id="acBg">
+  <div class="sheet" role="dialog" aria-labelledby="acTitle">
+    <div class="sheet-h"><h3 id="acTitle">🏦 บัญชี</h3><button type="button" class="del" id="acClose" aria-label="ปิด">✕</button></div>
+    <div class="info-box" id="acInfo" hidden></div>
+    <label class="field">ชื่อบัญชี<input id="acName" maxlength="40" placeholder="เช่น UOB, เงินสด, JCB"></label>
+    <div class="row2">
+      <label class="field">ประเภท<select id="acKind"><option>เงินสด</option><option>บัญชีธนาคาร</option><option>บัตรเครดิต</option><option>กระเป๋าเงินอิเล็กทรอนิกส์</option><option>บัตรบริษัท (บริษัทจ่ายตรง)</option></select></label>
+      <label class="field">ยอดเริ่มต้น (บาท)<input id="acOpen" type="number" inputmode="decimal" step="0.01"></label>
+    </div>
+    <label class="switch"><input type="checkbox" id="acMain"> ⭐ บัญชีหลัก (ใช้เมื่อไม่ได้พูดชื่อบัญชี)</label>
+    <label class="switch"><input type="checkbox" id="acHidden"> ซ่อนบัญชีนี้ (เลิกใช้แล้ว)</label>
+    <button type="button" class="primary" id="acSave">บันทึกบัญชี</button>
+    <div id="acAdjWrap">
+      <div class="sec-t">⚖️ ปรับยอดให้ตรงปัจจุบัน</div>
+      <div class="row2"><label class="field">ยอดจริงตอนนี้ (บาท)<input id="acReal" type="number" inputmode="decimal" step="0.01"></label><div></div></div>
+      <div class="hint">ระบบจะบันทึกส่วนต่างเป็น “ปรับยอด” ซึ่งไม่นับเป็นรายรับ/รายจ่าย · บัตรเครดิตใส่เป็นติดลบ เช่น -12000</div>
+      <button type="button" class="secondary" id="acAdjBtn">ปรับยอด</button>
+    </div>
+  </div>
+</div>
+
+<!-- เบิกแล้ว -->
+<div class="sheet-bg top" id="clBg">
+  <div class="sheet tall" role="dialog" aria-labelledby="clTitle">
+    <div class="sheet-h"><h3 id="clTitle">✅ บันทึกว่าเบิกแล้ว</h3><button type="button" class="del" id="clClose" aria-label="ปิด">✕</button></div>
+    <div class="hint">เลือกรายการที่เบิกได้แล้ว · ถ้าเลือกบัญชีรับเงิน ระบบจะบันทึก “รับเงินเบิก” เข้าบัญชีนั้น (ไม่นับเป็นรายรับ)</div>
+    <div class="btn-row"><button type="button" class="secondary" id="clAll">เลือกทั้งหมด</button><button type="button" class="secondary" id="clNone">ไม่เลือก</button></div>
+    <div id="clList"></div>
+    <div class="row2"><label class="field">รับเงินเข้าบัญชี<select id="clAcct"></select></label><label class="field">วันที่ได้รับ<input id="clDate" type="date"></label></div>
+    <div class="info-box" id="clSum"></div>
+    <button type="button" class="primary co" id="clSave">บันทึกว่าเบิกแล้ว</button>
+  </div>
+</div>
+
+<!-- ตั้งงบ -->
 <div class="sheet-bg" id="budgetBg">
   <div class="sheet" role="dialog" aria-labelledby="budgetSheetTitle">
     <div class="sheet-h"><h3 id="budgetSheetTitle">🎯 ตั้งงบต่อเดือน</h3><button type="button" class="del" id="budgetClose" aria-label="ปิด">✕</button></div>
-    <div class="hint">ตั้งได้ทั้ง <b>หมวดหลัก</b> (ช่องเส้นประ) และ <b>หมวดย่อย</b> · รายการในทริปไม่นับในงบรายเดือน (ไปนับกับงบทริปแทน) · ต้องต่อเน็ตตอนบันทึก</div>
+    <div class="hint">ตั้งได้ทั้ง <b>หมวดหลัก</b> (ช่องเส้นประ) และ <b>หมวดย่อย</b> · ไม่รวมรายการในทริป ค่าใช้จ่ายบริษัท และให้ยืม · ต้องต่อเน็ตตอนบันทึก</div>
     <div class="muted small-t" id="budgetTotal" style="margin-top:8px"></div>
     <div id="budgetForm"></div>
     <button type="button" class="primary" id="budgetSave">บันทึกงบ</button>
   </div>
 </div>
 
+<!-- ตั้งค่า -->
 <div class="sheet-bg" id="cfgBg">
   <div class="sheet" role="dialog" aria-labelledby="cfgTitle">
     <div class="sheet-h"><h3 id="cfgTitle">⚙️ ตั้งค่า</h3><button type="button" class="del" id="cfgClose" aria-label="ปิด">✕</button></div>
@@ -411,7 +492,10 @@ button{font-family:inherit}
     <div class="hint">เก็บไว้ในเครื่องนี้เท่านั้น · เว้นว่างทั้งสองช่อง = โหมดตัวอย่าง</div>
     <button type="button" class="primary" id="cfgSave">บันทึกและทดสอบการเชื่อมต่อ</button>
     <div class="info-box" id="cfgInfo"></div>
-    <button type="button" class="secondary" id="syncNowBtn">⟳ ซิงค์ตอนนี้</button>
+    <div class="btn-row">
+      <button type="button" class="secondary" id="syncNowBtn">⟳ ซิงค์ตอนนี้</button>
+      <button type="button" class="secondary" id="fullReloadBtn">⤓ โหลดข้อมูลใหม่ทั้งหมด</button>
+    </div>
     <div class="sec-t">📤 สำรองข้อมูล</div>
     <div class="btn-row">
       <button type="button" class="secondary" id="expCsvBtn">📊 Export Excel (CSV)</button>
@@ -422,7 +506,7 @@ button{font-family:inherit}
     <div class="sec-t">🔒 ความปลอดภัย</div>
     <button type="button" class="secondary" id="pinBtn">ตั้ง PIN ล็อกแอป</button>
     <button type="button" class="secondary" id="installBtn" hidden>📲 ติดตั้งแอปลงหน้าจอหลัก</button>
-    <div class="hint" style="text-align:center">เวอร์ชัน 6.1</div>
+    <div class="hint" style="text-align:center">เวอร์ชัน 7.0</div>
   </div>
 </div>
 
@@ -433,6 +517,7 @@ button{font-family:inherit}
   <div class="pad" id="pinPad"></div>
   <button type="button" class="mini-btn" id="pinForgot" style="color:#fff">ลืม PIN?</button>
 </div>
+<div class="loading" id="loading" hidden>⏳ กำลังโหลดข้อมูล…</div>
 <div class="toast" id="toast" aria-live="polite"></div>
 <script>
 // ==PARSER START==
@@ -450,6 +535,7 @@ const GROUPS = [
   {n:'ภาษีและประกัน',i:'🛡️',c:'#64748b',t:'expense'},
   {n:'หนี้สิน',i:'💳',c:'#ef4444',t:'expense'},
   {n:'ออมและลงทุน',i:'🐷',c:'#16a34a',t:'expense'},
+  {n:'ค่าใช้จ่ายบริษัท',i:'🏢',c:'#0f766e',t:'expense'},
   {n:'อื่นๆ',i:'📦',c:'#94a3b8',t:'expense'},
   {n:'รายได้จากงาน',i:'💼',c:'#10b981',t:'income'},
   {n:'รายได้เสริม',i:'🧑‍💻',c:'#a855f7',t:'income'},
@@ -457,46 +543,49 @@ const GROUPS = [
   {n:'ผลตอบแทนการลงทุน',i:'📈',c:'#3b82f6',t:'income'},
   {n:'รายรับอื่นๆ',i:'🧧',c:'#f43f5e',t:'income'}
 ];
+const COMPANY = 'ค่าใช้จ่ายบริษัท';
 /* ===== หมวดย่อย (g = หมวดหลัก, k = คำที่ใช้จับจากข้อความ) ===== */
 const CATS = [
-  {n:'อาหารเช้า',i:'🍳',c:'#fbbf24',g:'อาหารและเครื่องดื่ม',k:['อาหารเช้า','ข้าวเช้า','มื้อเช้า','โจ๊ก','ปาท่องโก๋','ข้าวต้ม','แซนวิช','ขนมปัง']},
-  {n:'อาหารกลางวัน',i:'🍱',c:'#ff8a3d',g:'อาหารและเครื่องดื่ม',k:['อาหารกลางวัน','ข้าวกลางวัน','มื้อกลางวัน','ข้าวเที่ยง','มื้อเที่ยง']},
-  {n:'อาหารเย็น',i:'🍲',c:'#e11d48',g:'อาหารและเครื่องดื่ม',k:['อาหารเย็น','ข้าวเย็น','มื้อเย็น','มื้อค่ำ','อาหารค่ำ','มื้อดึก']},
-  {n:'*มื้ออาหาร',g:'อาหารและเครื่องดื่ม',hidden:true,k:['ข้าว','อาหาร','กิน','ก๋วยเตี๋ยว','ส้มตำ','หมูกระทะ','ชาบู','ปิ้งย่าง','สุกี้','มื้อ','ร้านอาหาร','บุฟเฟ่ต์','พิซซ่า','ไก่ทอด','แกร็บฟู้ด','ไลน์แมน','ฟู้ดแพนด้า','กับข้าว','กะเพรา','ราดหน้า','บะหมี่','ซูชิ','สเต๊ก','ข้าวมันไก่','ข้าวขาหมู','หมูทอด','ราเมน','ยากินิกุ','อิซากายะ','ทงคัตสึ','อุด้ง']},
-  {n:'ขนม/ของว่าง',i:'🍩',c:'#f472b6',g:'อาหารและเครื่องดื่ม',k:['ขนม','ของว่าง','ผลไม้','ไอศกรีม','เบเกอรี่','เค้ก','เซเว่น']},
-  {n:'เครื่องดื่ม',i:'☕',c:'#a0673a',g:'อาหารและเครื่องดื่ม',k:['กาแฟ','ชา','ชานม','ชาไข่มุก','น้ำดื่ม','น้ำเปล่า','เครื่องดื่ม','คาเฟ่','สตาร์บัคส์','อเมซอน','โกโก้','นม','เบียร์','เหล้า','ไวน์','น้ำปั่น']},
-  {n:'ค่ารถ/ขนส่งสาธารณะ',i:'🚕',c:'#3b82f6',g:'เดินทาง',k:['รถ','ค่ารถ','แท็กซี่','วิน','มอเตอร์ไซค์','bts','mrt','รถไฟฟ้า','บีทีเอส','เอ็มอาร์ที','ทางด่วน','แกร็บ','โบลท์','รถเมล์','เรือ','รถตู้','รถทัวร์','รถไฟ','ที่จอดรถ','จอดรถ','อีซี่พาส','easy pass']},
-  {n:'ค่าน้ำมัน/ชาร์จรถ',i:'⛽',c:'#0ea5e9',g:'เดินทาง',k:['น้ำมัน','ค่าน้ำมัน','เติมน้ำมัน','ปั๊ม','แก๊สรถ','ชาร์จรถ','ค่าชาร์จ']},
+  {n:'อาหารเช้า',i:'🍳',c:'#fbbf24',g:'อาหารและเครื่องดื่ม',k:['อาหารเช้า','ข้าวเช้า','มื้อเช้า','โจ๊ก','ปาท่องโก๋','ข้าวต้ม','แซนวิช','ขนมปัง','breakfast']},
+  {n:'อาหารกลางวัน',i:'🍱',c:'#ff8a3d',g:'อาหารและเครื่องดื่ม',k:['อาหารกลางวัน','ข้าวกลางวัน','มื้อกลางวัน','ข้าวเที่ยง','มื้อเที่ยง','lunch']},
+  {n:'อาหารเย็น',i:'🍲',c:'#e11d48',g:'อาหารและเครื่องดื่ม',k:['อาหารเย็น','ข้าวเย็น','มื้อเย็น','มื้อค่ำ','อาหารค่ำ','มื้อดึก','dinner']},
+  {n:'*มื้ออาหาร',g:'อาหารและเครื่องดื่ม',hidden:true,k:['ข้าว','อาหาร','กิน','ก๋วยเตี๋ยว','ส้มตำ','หมูกระทะ','ชาบู','ปิ้งย่าง','สุกี้','มื้อ','ร้านอาหาร','บุฟเฟ่ต์','พิซซ่า','ไก่ทอด','แกร็บฟู้ด','ไลน์แมน','lineman','line man','ฟู้ดแพนด้า','กับข้าว','กะเพรา','ราดหน้า','บะหมี่','ซูชิ','สเต๊ก','ข้าวมันไก่','ข้าวขาหมู','หมูทอด','ราเมน','ยากินิกุ','อิซากายะ','ทงคัตสึ','อุด้ง','mk','kfc','mcdonald']},
+  {n:'ขนม/ของว่าง',i:'🍩',c:'#f472b6',g:'อาหารและเครื่องดื่ม',k:['ขนม','ของว่าง','ผลไม้','ไอศกรีม','เบเกอรี่','เค้ก','เซเว่น','snack']},
+  {n:'เครื่องดื่ม',i:'☕',c:'#a0673a',g:'อาหารและเครื่องดื่ม',k:['กาแฟ','ชา','ชานม','ชาไข่มุก','น้ำดื่ม','น้ำเปล่า','เครื่องดื่ม','คาเฟ่','สตาร์บัคส์','starbuck','อเมซอน','amazon','โกโก้','นม','เบียร์','เหล้า','ไวน์','น้ำปั่น','coffee','cafe']},
+  {n:'ค่ารถ/ขนส่งสาธารณะ',i:'🚕',c:'#3b82f6',g:'เดินทาง',k:['รถ','ค่ารถ','แท็กซี่','taxi','วิน','มอเตอร์ไซค์','bts','mrt','รถไฟฟ้า','บีทีเอส','เอ็มอาร์ที','ทางด่วน','แกร็บ','grab','โบลท์','bolt','รถเมล์','เรือ','รถตู้','รถทัวร์','รถไฟ','ที่จอดรถ','จอดรถ','parking','อีซี่พาส','easy pass','toll']},
+  {n:'ค่าน้ำมัน/ชาร์จรถ',i:'⛽',c:'#0ea5e9',g:'เดินทาง',k:['น้ำมัน','ค่าน้ำมัน','เติมน้ำมัน','ปั๊ม','แก๊สรถ','ชาร์จรถ','ค่าชาร์จ','gasoline']},
   {n:'ดูแลรถ',i:'🔧',c:'#1d4ed8',g:'เดินทาง',k:['ล้างรถ','ซ่อมรถ','เปลี่ยนยาง','เช็คระยะ','น้ำมันเครื่อง','ต่อภาษีรถ','พรบ','พ.ร.บ.','แบตรถ']},
   {n:'ค่าเช่า/ส่วนกลาง',i:'🏠',c:'#8b5cf6',g:'บ้านและที่พัก',k:['ค่าเช่า','จ่ายค่าเช่า','เช่าบ้าน','ค่าห้อง','เช่าคอนโด','ค่าส่วนกลาง','ส่วนกลาง']},
-  {n:'ของใช้/ซูเปอร์',i:'🛒',c:'#22c55e',g:'บ้านและที่พัก',k:['ซูเปอร์','โลตัส','บิ๊กซี','แม็คโคร','ท็อปส์','ของใช้','ทิชชู่','สบู่','แชมพู','ผงซักฟอก','ของเข้าบ้าน','ตลาด']},
-  {n:'ซ่อมแซม/เฟอร์นิเจอร์',i:'🛠️',c:'#7c3aed',g:'บ้านและที่พัก',k:['ซ่อมบ้าน','ช่าง','เฟอร์นิเจอร์','ล้างแอร์','ซ่อมแอร์','อิเกีย','ikea','โฮมโปร','ไทวัสดุ','แม่บ้าน','ค่าแก๊ส','ถังแก๊ส','เก้าอี้','โต๊ะ','ที่นอน','ตู้','ผ้าม่าน']},
+  {n:'ของใช้/ซูเปอร์',i:'🛒',c:'#22c55e',g:'บ้านและที่พัก',k:['ซูเปอร์','โลตัส','lotus','บิ๊กซี','bigc','big c','แม็คโคร','makro','ท็อปส์','tops','ของใช้','ทิชชู่','สบู่','แชมพู','ผงซักฟอก','ของเข้าบ้าน','ตลาด','villa','gourmet']},
+  {n:'ซ่อมแซม/เฟอร์นิเจอร์',i:'🛠️',c:'#7c3aed',g:'บ้านและที่พัก',k:['ซ่อมบ้าน','ช่าง','เฟอร์นิเจอร์','ล้างแอร์','ซ่อมแอร์','อิเกีย','ikea','โฮมโปร','homepro','ไทวัสดุ','แม่บ้าน','ค่าแก๊ส','ถังแก๊ส','เก้าอี้','โต๊ะ','ที่นอน','ตู้','ผ้าม่าน']},
   {n:'ค่าไฟ',i:'💡',c:'#f59e0b',g:'บิลรายเดือน',k:['ค่าไฟ','ไฟฟ้า','การไฟฟ้า']},
   {n:'ค่าน้ำประปา',i:'🚰',c:'#38bdf8',g:'บิลรายเดือน',k:['ค่าน้ำ','ค่าน้ำประปา','ประปา']},
-  {n:'ค่าโทรศัพท์',i:'📱',c:'#6366f1',g:'บิลรายเดือน',k:['ค่าโทรศัพท์','ค่ามือถือ','ค่าโทร','เติมเงิน','ค่ารายเดือน','ทรู','เอไอเอส','ดีแทค']},
+  {n:'ค่าโทรศัพท์',i:'📱',c:'#6366f1',g:'บิลรายเดือน',k:['ค่าโทรศัพท์','ค่ามือถือ','ค่าโทร','เติมเงิน','ค่ารายเดือน','ทรู','เอไอเอส','ดีแทค','ais','dtac','true move']},
   {n:'ค่าอินเทอร์เน็ต',i:'🌐',c:'#14b8a6',g:'บิลรายเดือน',k:['ค่าเน็ต','อินเทอร์เน็ต','เน็ตบ้าน','ไวไฟ','wifi']},
-  {n:'สมาชิกรายเดือน',i:'📺',c:'#a855f7',g:'บิลรายเดือน',k:['netflix','เน็ตฟลิกซ์','spotify','youtube','ยูทูป','disney','ดิสนีย์','icloud','google one','chatgpt','สมาชิก','subscription']},
-  {n:'เสื้อผ้า/เครื่องประดับ',i:'👕',c:'#ec4899',g:'ช้อปปิ้ง',k:['เสื้อ','กางเกง','รองเท้า','กระเป๋า','นาฬิกา','แว่น','เครื่องประดับ','ยูนิโคล่','กระโปรง']},
-  {n:'ของออนไลน์/ไอที',i:'📦',c:'#db2777',g:'ช้อปปิ้ง',k:['ซื้อ','ช้อป','ห้าง','ลาซาด้า','ช้อปปี้','shopee','lazada','สั่งออนไลน์','ไอที','หูฟัง','มือถือ','คอม','โน้ตบุ๊ก','สายชาร์จ','ไอแพด']},
-  {n:'ของขวัญ',i:'🎁',c:'#f43f5e',g:'ช้อปปิ้ง',k:['ของขวัญ','ของฝาก','วันเกิด','ช่อดอกไม้','ดอกไม้','ของรับไหว้']},
-  {n:'บันเทิง',i:'🎬',c:'#7c3aed',g:'ไลฟ์สไตล์',k:['หนัง','ดูหนัง','เกม','คอนเสิร์ต','คาราโอเกะ','โบว์ลิ่ง','ซื้อหวย','ลอตเตอรี่']},
+  {n:'สมาชิกรายเดือน',i:'📺',c:'#a855f7',g:'บิลรายเดือน',k:['netflix','เน็ตฟลิกซ์','spotify','youtube','ยูทูป','disney','ดิสนีย์','icloud','google one','chatgpt','สมาชิก','subscription','apple music']},
+  {n:'เสื้อผ้า/เครื่องประดับ',i:'👕',c:'#ec4899',g:'ช้อปปิ้ง',k:['เสื้อ','กางเกง','รองเท้า','กระเป๋า','นาฬิกา','แว่น','เครื่องประดับ','ยูนิโคล่','uniqlo','กระโปรง','zara','h&m']},
+  {n:'ของออนไลน์/ไอที',i:'📦',c:'#db2777',g:'ช้อปปิ้ง',k:['ซื้อ','ช้อป','ห้าง','ลาซาด้า','ช้อปปี้','shopee','lazada','สั่งออนไลน์','ไอที','หูฟัง','มือถือ','คอม','โน้ตบุ๊ก','สายชาร์จ','ไอแพด','ipad','iphone','apple']},
+  {n:'ของขวัญ',i:'🎁',c:'#f43f5e',g:'ช้อปปิ้ง',k:['ของขวัญ','ของฝาก','วันเกิด','ช่อดอกไม้','ดอกไม้','ของรับไหว้','hbd','birthday','gift']},
+  {n:'บันเทิง',i:'🎬',c:'#7c3aed',g:'ไลฟ์สไตล์',k:['หนัง','ดูหนัง','เกม','คอนเสิร์ต','คาราโอเกะ','โบว์ลิ่ง','ซื้อหวย','ลอตเตอรี่','movie','major','sf cinema']},
   {n:'ท่องเที่ยว',i:'✈️',c:'#06b6d4',g:'ไลฟ์สไตล์',k:['เที่ยว','ท่องเที่ยว','โรงแรม','ตั๋วเครื่องบิน','เครื่องบิน','รีสอร์ท','ทัวร์','ค่าเข้าชม','วีซ่า']},
-  {n:'ความงาม',i:'💄',c:'#f472b6',g:'ไลฟ์สไตล์',k:['ตัดผม','ทำผม','เสริมสวย','ครีม','เครื่องสำอาง','ทำเล็บ','สปา','นวด']},
+  {n:'ความงาม',i:'💄',c:'#f472b6',g:'ไลฟ์สไตล์',k:['ตัดผม','ทำผม','เสริมสวย','ครีม','เครื่องสำอาง','ทำเล็บ','haircut']},
+  {n:'นวด/สปา',i:'💆',c:'#c084fc',g:'ไลฟ์สไตล์',k:['นวด','สปา','นวดไทย','นวดเท้า','นวดน้ำมัน','massage','spa']},
   {n:'สัตว์เลี้ยง',i:'🐶',c:'#84cc16',g:'ไลฟ์สไตล์',k:['หมา','แมว','อาหารแมว','อาหารหมา','สัตว์เลี้ยง','ทรายแมว','หาหมอแมว','หาหมอหมา']},
-  {n:'รักษาพยาบาล/ยา',i:'🏥',c:'#10b981',g:'สุขภาพ',k:['ยา','ค่ายา','หาหมอ','ค่าหมอ','โรงพยาบาล','คลินิก','ทำฟัน','หมอฟัน','วิตามิน','ตรวจสุขภาพ']},
-  {n:'ฟิตเนส/กีฬา',i:'🏋️',c:'#059669',g:'สุขภาพ',k:['ฟิตเนส','ยิม','โยคะ','ว่ายน้ำ','แบด','ฟุตบอล','ค่าสนาม','กอล์ฟ']},
+  {n:'รักษาพยาบาล/ยา',i:'🏥',c:'#10b981',g:'สุขภาพ',k:['ยา','ค่ายา','หาหมอ','ค่าหมอ','โรงพยาบาล','คลินิก','ทำฟัน','หมอฟัน','วิตามิน','ตรวจสุขภาพ','hospital','clinic']},
+  {n:'ฟิตเนส/กีฬา',i:'🏋️',c:'#059669',g:'สุขภาพ',k:['ฟิตเนส','ยิม','โยคะ','ว่ายน้ำ','แบด','แบดมินตัน','badminton','ฟุตบอล','ค่าสนาม','กอล์ฟ','fitness','gym']},
   {n:'หนังสือ/คอร์ส',i:'📖',c:'#0284c7',g:'การศึกษา',k:['หนังสือ','คอร์ส','เรียน','ติว','สัมมนา','อบรม']},
   {n:'ค่าเทอม',i:'🎓',c:'#0369a1',g:'การศึกษา',k:['ค่าเทอม','ค่าเล่าเรียน','ค่าโรงเรียน']},
   {n:'ให้แฟน',i:'💕',c:'#fb7185',g:'ให้คนอื่น',k:['ให้แฟน','โอนให้แฟน','ค่าขนมแฟน','เลี้ยงแฟน','ให้ภรรยา','ให้สามี','ให้เมีย']},
-  {n:'ให้เพื่อน',i:'🤝',c:'#f97316',g:'ให้คนอื่น',k:['ให้เพื่อน','เลี้ยงเพื่อน','ให้น้อง','เลี้ยงน้อง','ให้พี่','เลี้ยงพี่','เลี้ยงลูกน้อง','เลี้ยงทีม','ให้ยืม']},
+  {n:'ให้เพื่อน',i:'🤝',c:'#f97316',g:'ให้คนอื่น',k:['ให้เพื่อน','เลี้ยงเพื่อน','ให้น้อง','เลี้ยงน้อง','ให้พี่','เลี้ยงพี่','เลี้ยงลูกน้อง','เลี้ยงทีม']},
   {n:'ให้ครอบครัว',i:'👨‍👩‍👧',c:'#ea580c',g:'ให้คนอื่น',k:['ให้แม่','ให้พ่อ','ให้พ่อแม่','ให้ลูก','ค่าขนมลูก','ให้ที่บ้าน','ส่งเงินให้ที่บ้าน','ให้ครอบครัว','ให้ญาติ','เลี้ยงพ่อแม่','เลี้ยงแม่','เลี้ยงพ่อ']},
-  {n:'ทำบุญ/ใส่ซอง',i:'🙏',c:'#eab308',g:'ให้คนอื่น',k:['ทำบุญ','บริจาค','ใส่ซอง','ซองงาน','ใส่บาตร','วัด','งานแต่ง','งานศพ']},
+  {n:'ให้ยืม',i:'🤲',c:'#e879f9',g:'ให้คนอื่น',k:['ให้ยืม']},
+  {n:'ทำบุญ/ใส่ซอง',i:'🙏',c:'#eab308',g:'ให้คนอื่น',k:['ทำบุญ','บริจาค','ใส่ซอง','ซองงาน','ใส่บาตร','วัด','งานแต่ง','งานศพ','wedding','funeral']},
   {n:'ภาษี',i:'🧾',c:'#64748b',g:'ภาษีและประกัน',k:['ภาษี','จ่ายภาษี','ภาษีเงินได้']},
-  {n:'ประกันสุขภาพ/อุบัติเหตุ',i:'🩺',c:'#475569',g:'ภาษีและประกัน',k:['ประกัน','เบี้ยประกัน','ประกันสุขภาพ','ประกันอุบัติเหตุ']},
+  {n:'ประกันสุขภาพ/อุบัติเหตุ',i:'🩺',c:'#475569',g:'ภาษีและประกัน',k:['ประกัน','เบี้ยประกัน','ประกันสุขภาพ','ประกันอุบัติเหตุ','bupa']},
   {n:'ประกันรถ',i:'🚙',c:'#334155',g:'ภาษีและประกัน',k:['ประกันรถ','ประกันชั้นหนึ่ง','ประกันชั้น1']},
   {n:'ผ่อนบ้าน',i:'🏡',c:'#ef4444',g:'หนี้สิน',k:['ผ่อนบ้าน','ค่างวดบ้าน','ผ่อนคอนโด']},
   {n:'ผ่อนรถ',i:'🚘',c:'#dc2626',g:'หนี้สิน',k:['ผ่อนรถ','งวดรถ','ค่างวดรถ']},
-  {n:'บัตรเครดิต',i:'💳',c:'#b91c1c',g:'หนี้สิน',k:['บัตรเครดิต','จ่ายบัตร','ดอกเบี้ยบัตร']},
+  {n:'บัตรเครดิต',i:'💳',c:'#b91c1c',g:'หนี้สิน',k:['ดอกเบี้ยบัตร','ค่าธรรมเนียมบัตร']},
   {n:'สินเชื่ออื่นๆ',i:'📄',c:'#991b1b',g:'หนี้สิน',k:['ผ่อน','หนี้','ค่างวด','สินเชื่อ','ใช้หนี้','ดอกเบี้ยเงินกู้']},
   {n:'ประกันบำนาญ',i:'👴',c:'#16a34a',g:'ออมและลงทุน',k:['ประกันบำนาญ','บำนาญ']},
   {n:'หุ้น',i:'📈',c:'#15803d',g:'ออมและลงทุน',k:['หุ้น','ซื้อหุ้น','เติมเงินพอร์ต','โอนเข้าพอร์ต']},
@@ -509,10 +598,19 @@ const CATS = [
   {n:'กองทุนสำรองเลี้ยงชีพ (PVD)',i:'🏢',c:'#047857',g:'ออมและลงทุน',k:['กองทุนสำรอง','สำรองเลี้ยงชีพ','pvd']},
   {n:'คริปโต/หุ้นกู้',i:'🪙',c:'#a16207',g:'ออมและลงทุน',k:['คริปโต','บิตคอยน์','bitcoin','หุ้นกู้']},
   {n:'ลงทุนอื่นๆ',i:'➕',c:'#4ade80',g:'ออมและลงทุน',k:['ลงทุน']},
-  {n:'เงินเดือน',i:'💰',c:'#10b981',g:'รายได้จากงาน',k:['เงินเดือน','ค่าจ้าง','ค่าแรง']},
-  {n:'โบนัส',i:'🎉',c:'#22c55e',g:'รายได้จากงาน',k:['โบนัส']},
+  // ค่าใช้จ่ายบริษัท (จับคำเฉพาะเมื่อเป็นค่าใช้จ่ายบริษัท)
+  {n:'ค่าอาหาร/รับรอง',i:'🍽️',c:'#0f766e',g:COMPANY,co:true,k:['ข้าว','อาหาร','กาแฟ','รับรอง','เลี้ยงลูกค้า','entertain','เลี้ยง','ขนม','ประชุม']},
+  {n:'น้ำมัน',i:'⛽',c:'#0e7490',g:COMPANY,co:true,k:['น้ำมัน','เติมน้ำมัน','esso','เอสโซ่','ptt','ปตท','shell','บางจาก','fleet','ชาร์จรถ']},
+  {n:'โรงแรม',i:'🏨',c:'#155e75',g:COMPANY,co:true,k:['โรงแรม','ที่พัก','hotel','ค่าห้อง']},
+  {n:'ที่จอดรถ',i:'🅿️',c:'#164e63',g:COMPANY,co:true,k:['ที่จอด','จอดรถ','parking']},
+  {n:'ทางด่วน',i:'🛣️',c:'#0369a1',g:COMPANY,co:true,k:['ทางด่วน','toll','อีซี่พาส','easy pass']},
+  {n:'แท็กซี่/เดินทาง',i:'🚕',c:'#1e40af',g:COMPANY,co:true,k:['แท็กซี่','taxi','แกร็บ','grab','ค่ารถ','bts','mrt','ตั๋วเครื่องบิน','เครื่องบิน','รถไฟ']},
+  {n:'ส่งของ',i:'📮',c:'#3730a3',g:COMPANY,co:true,k:['ส่งของ','ไปรษณีย์','kerry','เคอรี่','flash','แฟลช','ส่งเอกสาร']},
+  {n:'อื่นๆ (เบิกได้)',i:'🧾',c:'#475569',g:COMPANY,co:true,k:[]},
+  {n:'เงินเดือน',i:'💰',c:'#10b981',g:'รายได้จากงาน',k:['เงินเดือน','ค่าจ้าง','ค่าแรง','salary']},
+  {n:'โบนัส',i:'🎉',c:'#22c55e',g:'รายได้จากงาน',k:['โบนัส','bonus']},
   {n:'OT/ค่าล่วงเวลา',i:'⏰',c:'#059669',g:'รายได้จากงาน',k:['โอที','ot','ค่าล่วงเวลา','ค่าโอที']},
-  {n:'เบี้ยเลี้ยง/ค่าตอบแทนพิเศษ',i:'🧾',c:'#047857',g:'รายได้จากงาน',k:['เบี้ยเลี้ยง','ค่าตอบแทน','เบิกค่า','เงินเบิก','เบี้ยประชุม']},
+  {n:'เบี้ยเลี้ยง/ค่าตอบแทนพิเศษ',i:'🧾',c:'#047857',g:'รายได้จากงาน',k:['เบี้ยเลี้ยง','ค่าตอบแทน','เบี้ยประชุม']},
   {n:'ฟรีแลนซ์/ค่าวิทยากร',i:'💻',c:'#a855f7',g:'รายได้เสริม',k:['ฟรีแลนซ์','งานเสริม','ค่าสอน','ค่าวิทยากร','ค่าจ้างงาน']},
   {n:'ขายของ',i:'🏪',c:'#06b6d4',g:'รายได้เสริม',k:['ขาย','ขายของ','ยอดขาย']},
   {n:'ค่าคอมมิชชั่น',i:'🤝',c:'#7c3aed',g:'รายได้เสริม',k:['ค่าคอม','คอมมิชชั่น']},
@@ -525,6 +623,7 @@ const CATS = [
   {n:'เงินคืน/คืนภาษี',i:'🔁',c:'#f43f5e',g:'รายรับอื่นๆ',k:['คืนเงิน','เงินคืน','โอนคืน','ได้คืน','คืนมา','คืนภาษี','แคชแบ็ก','cashback']},
   {n:'ได้รับของขวัญ/แต๊ะเอีย',i:'🧧',c:'#e11d48',g:'รายรับอื่นๆ',k:['แต๊ะเอีย','อั่งเปา','ให้มา','ได้ของขวัญ','ได้ซอง']},
   {n:'รางวัล/ถูกหวย',i:'🎟️',c:'#be123c',g:'รายรับอื่นๆ',k:['ถูกหวย','ถูกรางวัล','รางวัล','หวยออก']},
+  {n:'รับคืนเงินยืม',i:'🤲',c:'#e879f9',g:'รายรับอื่นๆ',hidden:true,k:[]},
   {n:'อาหาร',i:'🍜',c:'#ff8a3d',g:'อาหารและเครื่องดื่ม',hidden:true,k:[]},
   {n:'ค่าน้ำ-ไฟ/บิล',i:'🧾',c:'#f59e0b',g:'บิลรายเดือน',hidden:true,k:[]},
   {n:'บ้าน/ที่พัก',i:'🏠',c:'#8b5cf6',g:'บ้านและที่พัก',hidden:true,k:[]},
@@ -539,16 +638,35 @@ const CATS = [
 const GRP = new Map(GROUPS.map(g => [g.n, g]));
 CATS.forEach(c => { c.t = GRP.get(c.g).t; });
 const SUB = new Map(CATS.map(c => [c.n, c]));
-const WEAK = new Set(['ซื้อ','กิน','ห้าง','รถ','มื้อ','ยา','ชา','นม','ช่าง','คอม']);
+const WEAK = new Set(['ซื้อ','กิน','ห้าง','รถ','มื้อ','ยา','ชา','นม','ช่าง','คอม','apple','ot','gift']);
 const DEFAULT_CAT = {expense:'อื่นๆ', income:'รายรับอื่นๆ'};
 const TAX_SUBS = ['ประกันบำนาญ','RMF','ThaiESG','ประกันชีวิตแบบออมทรัพย์','กองทุนสำรองเลี้ยงชีพ (PVD)'];
 const TRAVEL_CAT = 'ท่องเที่ยว';
+const LOAN_CAT = 'ให้ยืม', REPAY_CAT = 'รับคืนเงินยืม';
+const TRANSFER_META = {'โอน':{i:'🔄',c:'#64748b'}, 'ปรับยอด':{i:'⚖️',c:'#94a3b8'}, 'รับเงินเบิก':{i:'🏢',c:'#0f766e'}, 'ชำระบัตร':{i:'💳',c:'#b91c1c'}, 'เติมเงิน':{i:'🔋',c:'#14b8a6'}, 'ถอนเงิน':{i:'🏧',c:'#0ea5e9'}};
+const CLAIM = {R:'มีใบเสร็จ', N:'ไม่มีใบเสร็จ', C:'เบิกแล้ว', D:'บริษัทจ่ายตรง'};
+const COMPANY_RE = /สำรองจ่าย|ค่าใช้จ่ายบริษัท|งานบริษัท|ของบริษัท|เบิก(?!เงินสด|เงินจาก|ถอน)(?:ได้|บริษัท|แล้ว)?|fleet\s*card|ฟลีท|ฟลีต/i;
 
 function groupOf(name, type){
   if (GRP.has(name)) return name;
   const s = SUB.get(name);
-  return s ? s.g : (type === 'income' ? 'รายรับอื่นๆ' : 'อื่นๆ');
+  if (s) return s.g;
+  if (type === 'transfer') return 'โอน';
+  return type === 'income' ? 'รายรับอื่นๆ' : 'อื่นๆ';
 }
+function companySubOf(text){
+  const s = (text || '').toLowerCase(); let best = null;
+  for (const c of CATS) if (c.co) for (const k of c.k) if (s.includes(k) && (!best || k.length > best.len)) best = {n:c.n, len:k.length};
+  return best ? best.n : 'อื่นๆ (เบิกได้)';
+}
+function claimOf(text, fallback){
+  if (/เบิกแล้ว|ได้เงินคืนแล้ว/.test(text)) return CLAIM.C;
+  if (/fleet\s*card|ฟลีท|ฟลีต|บริษัทจ่าย/i.test(text)) return CLAIM.D;
+  if (/ไม่มี(?:บิล|ใบเสร็จ|สลิป)/.test(text)) return CLAIM.N;
+  if (/มี(?:บิล|ใบเสร็จ|สลิป)|ใบกำกับ/.test(text)) return CLAIM.R;
+  return fallback || CLAIM.R;
+}
+const COMPANY_WORDS = /สำรองจ่าย|ค่าใช้จ่ายบริษัท|งานบริษัท|ของบริษัท|เบิก(?:ได้|บริษัท|แล้ว)?|ไม่มี(?:บิล|ใบเสร็จ|สลิป)|มี(?:บิล|ใบเสร็จ|สลิป)|ใบกำกับ|บริษัทจ่าย(?:ตรง)?/g;
 
 /* ===== ตัวเลขภาษาไทย ===== */
 const TH_DIG = {'ศูนย์':0,'หนึ่ง':1,'นึง':1,'เอ็ด':1,'สอง':2,'ยี่':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9};
@@ -583,7 +701,7 @@ function detectCurrency(text){
 }
 function stripCurrencyWords(text){ let t = text; for (const x of CUR_WORDS) t = t.replace(x[2], ' '); return t; }
 
-/* ===== ปลายทาง (ประเทศ/เมือง) ===== */
+/* ===== ปลายทาง ===== */
 const DESTS = [
   ['ญี่ปุ่น|โตเกียว|โอซาก้า|เกียวโต|ฮอกไกโด|ซัปโปโร|ซัปโปโระ|ฟุกุโอกะ|นาโกย่า|โอกินาว่า|นาระ|โกเบ|ทาคายามะ|คาวากุจิโกะ|ฟูจิ','ญี่ปุ่น','🇯🇵','JPY'],
   ['เกาหลี|โซล(?!าร์)|ปูซาน|เชจู','เกาหลี','🇰🇷','KRW'],
@@ -628,7 +746,6 @@ const fmt = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseD = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2] || 1); };
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 
-/** "พันห้า"=1500, "ร้อยห้า"=150, "สองหมื่นสาม"=23000, "พันครึ่ง"=1500 */
 function wordsToNumber(str){
   const toks = str.match(new RegExp(NUM_TOKEN,'g')) || [];
   let total = 0, cur = 0, num = null, lastUnit = 0, prevUnit = false;
@@ -663,7 +780,6 @@ function moneyCands(txt){
   return out;
 }
 
-/* ===== คำที่ผู้ใช้สอนระบบ ===== */
 const LEARN_KEY = 'ledger_learn';
 function learned(){ try { return typeof localStorage === 'undefined' ? [] : JSON.parse(localStorage.getItem(LEARN_KEY) || '[]'); } catch(e){ return []; } }
 
@@ -678,7 +794,7 @@ function matchCat(text, type){
   }
   if (best) return best;
   for (const c of CATS){
-    if (c.t !== type) continue;
+    if (c.t !== type || c.co) continue;
     for (const k of c.k){
       if (s.includes(k)){
         const score = WEAK.has(k) ? 1 : k.length;
@@ -699,7 +815,6 @@ function mealByTime(text, now){
   return h < 10.5 ? 'อาหารเช้า' : h < 15 ? 'อาหารกลางวัน' : 'อาหารเย็น';
 }
 
-/* ===== เลี้ยง / จ่ายแทนคนอื่น ===== */
 const PEOPLE = [
   ['แฟน|ภรรยา|สามี|เมีย|ผัว|ที่รัก','ให้แฟน',2],
   ['พ่อแม่','ให้ครอบครัว',3],
@@ -727,7 +842,6 @@ function normalize(text){
     .replace(/\s+/g,' ').trim();
 }
 
-/* ===== วันที่จากภาษาพูด (รายการ) ===== */
 const DOW = {'อาทิตย์':0,'จันทร์':1,'อังคาร':2,'พุธ':3,'พฤหัสบดี':4,'พฤหัส':4,'ศุกร์':5,'เสาร์':6};
 function takeDate(txt, today){
   const fixed = [['เมื่อวานซืน',-2],['เมื่อวานนี้',-1],['เมื่อวาน',-1],['เมื่อคืน',-1],['อาทิตย์ที่แล้ว',-7],['สัปดาห์ที่แล้ว',-7],['เมื่อเช้า',0],['เช้านี้',0],['เมื่อกี้',0],['เมื่อกี๊',0],['วันนี้',0]];
@@ -761,14 +875,12 @@ function parseOne(s, today, opts){
     if (pm){ const n = Math.round(wordsToNumber(pm[1])); if (n >= 2 && n <= 100) comp.n = n; txt = txt.replace(pm[0], ' '); }
   }
   let amount = '', calc = '', unit = null;
-  // ราคา × จำนวน: "2 แก้ว แก้วละ 60"
   let qm = txt.match(new RegExp('(' + NUMSEQ + ')(?:' + QTY_UNIT + ')[^\\d]{0,12}?ละ\\s*(' + NUMSEQ + ')'));
   if (qm){ const q = wordsToNumber(qm[1]), p = wordsToNumber(qm[2]); if (q > 0 && p > 0){ amount = q * p; calc = `${q} × ${p}`; unit = detectCurrency(qm[0]); txt = txt.replace(qm[0], ' '); } }
   if (amount === ''){
     qm = txt.match(new RegExp('(?:' + QTY_UNIT + ')?ละ\\s*(' + NUMSEQ + ')(?:\\s*(?:บาท|บ\\.))?\\s*(' + NUMSEQ + ')(?:' + QTY_UNIT + ')'));
     if (qm){ const p = wordsToNumber(qm[1]), q = wordsToNumber(qm[2]); if (q > 0 && p > 0){ amount = q * p; calc = `${q} × ${p}`; txt = txt.replace(qm[0], ' '); } }
   }
-  // ต่อคน: "คนละ 18000", "18000 ต่อคน", "หัวละ 599", "1200 เยน ต่อหัว"
   if (amount === ''){
     const pn = comp ? comp.n : (opts.people || 0);
     const CUR_OPT = '(?:\\s*(?:บาท|บ\\.|เยน|วอน|หยวน|ยูโร|ดอลลาร์|ดอลล่าร์|ปอนด์|ดอง|ริงกิต))?';
@@ -845,7 +957,7 @@ function parseSpeech(text, today, opts){
   for (const p of parts){
     const it = parseOne((carry+' '+p).trim(), today, opts);
     if (it.amount === ''){
-      if (!carry && items.length && /เลี้ยง|จ่ายให้|จ่ายแทน|ออกให้|ต่างคนต่างจ่าย|หาร|แชร์|\d+\s*คน|รูดบัตร|บัตร/.test(p)){
+      if (!carry && items.length && /เลี้ยง|จ่ายให้|จ่ายแทน|ออกให้|ต่างคนต่างจ่าย|หาร|แชร์|\d+\s*คน|รูดบัตร|บัตร|บิล|ใบเสร็จ|เบิก/.test(p)){
         const prev = items.pop();
         const re2 = parseOne(prev.raw + ' ' + p, today, opts);
         if (!prev.explicitDate && !re2.explicitDate) re2.date = prev.date;
@@ -921,7 +1033,6 @@ function parseTripTime(text, today, opts){
   return r;
 }
 
-/** "จะไปญี่ปุ่น เมษา ปีหน้า กับแฟน งบ 60000" → ข้อมูลตั้งต้นสำหรับสร้างทริป */
 function parseTripIntent(text, today){
   const t = normalize(text);
   const verb = /(?:จะ|อยาก|วางแผน|แพลน|เตรียม)?\s*(?:ไปเที่ยว|เที่ยว|ไป|สร้างทริป|ทริป|บินไป)/.test(t);
@@ -955,7 +1066,6 @@ function parseTripIntent(text, today){
   };
 }
 
-/** หาการอ้างถึงทริปในข้อความรายจ่าย: "ทริปญี่ปุ่นปีที่แล้ว", "ไปญี่ปุ่น" */
 function findTripRef(text, today){
   const t = ' ' + text + ' ';
   let d = findDest(t);
@@ -975,13 +1085,14 @@ function findTripRef(text, today){
 
 /* ================= ทริป: หมวดย่อย ================= */
 const TRIP_CATS = [
-  {n:'ตั๋วเครื่องบิน',i:'✈️',c:'#0ea5e9',k:['ตั๋วเครื่องบิน','เครื่องบิน','ไฟลท์','ไฟลต์','flight','สายการบิน','โหลดกระเป๋า','น้ำหนักกระเป๋า','จองตั๋ว','ตั๋วบิน']},
+  {n:'ตั๋วเครื่องบิน',i:'✈️',c:'#0ea5e9',k:['ตั๋วเครื่องบิน','เครื่องบิน','ไฟลท์','ไฟลต์','flight','สายการบิน','โหลดกระเป๋า','น้ำหนักกระเป๋า','จองตั๋ว','ตั๋วบิน','air ticket']},
   {n:'รถไฟ/รถทัวร์',i:'🚄',c:'#6366f1',k:['รถไฟ','ชินคันเซ็น','jr pass','เจอาร์','รถทัวร์','รถบัสระหว่างเมือง','ktx','ตั๋วรถ']},
   {n:'เดินทางในพื้นที่',i:'🚕',c:'#3b82f6',k:['แท็กซี่','รถไฟใต้ดิน','ซับเวย์','subway','metro','รถเมล์','บัส','แกร็บ','เช่ารถ','น้ำมัน','ค่ารถ','ทางด่วน','ที่จอด','suica','ซุยก้า','ปาสโม่','เติมบัตร','ic card','อูเบอร์','uber','เรือ','สกูตเตอร์','ตุ๊กตุ๊ก']},
-  {n:'ที่พัก',i:'🏨',c:'#8b5cf6',k:['โรงแรม','ที่พัก','airbnb','แอร์บีเอ็นบี','รีสอร์ท','โฮสเทล','เรียวกัง','ห้องพัก','ค่าห้อง']},
+  {n:'ที่พัก',i:'🏨',c:'#8b5cf6',k:['โรงแรม','ที่พัก','airbnb','แอร์บีเอ็นบี','รีสอร์ท','โฮสเทล','เรียวกัง','ห้องพัก','ค่าห้อง','hotel','agoda']},
   {n:'อาหาร/เครื่องดื่ม',i:'🍜',c:'#ff8a3d',k:['ราเมน','ซูชิ','อิซากายะ','ยากินิกุ','คาเฟ่','ขนม','เบียร์','อาหาร','ข้าว','กิน','กาแฟ','น้ำ','มื้อ','ร้านอาหาร','บุฟเฟ่ต์','สตรีทฟู้ด']},
-  {n:'ทัวร์/ค่าเข้าชม',i:'🎟️',c:'#06b6d4',k:['ทัวร์','ค่าเข้า','ตั๋วเข้า','บัตรเข้า','พิพิธภัณฑ์','สวนสนุก','ดิสนีย์','ยูนิเวอร์แซล','ออนเซ็น','กิจกรรม','วันเดย์ทริป','ไกด์','กระเช้า','ดำน้ำ','อุทยาน','วัด','ศาลเจ้า','โชว์']},
+  {n:'ทัวร์/ค่าเข้าชม',i:'🎟️',c:'#06b6d4',k:['ทัวร์','ค่าเข้า','ตั๋วเข้า','บัตรเข้า','พิพิธภัณฑ์','สวนสนุก','ดิสนีย์','ยูนิเวอร์แซล','ออนเซ็น','กิจกรรม','วันเดย์ทริป','ไกด์','กระเช้า','ดำน้ำ','อุทยาน','วัด','ศาลเจ้า','โชว์','นวด','สปา','massage']},
   {n:'ช้อปปิ้ง/ของฝาก',i:'🛍️',c:'#ec4899',k:['ซื้อ','ของฝาก','ช้อป','ดองกี้','ยูนิโคล่','กระเป๋า','เสื้อ','รองเท้า','ของขวัญ','เครื่องสำอาง','duty free','ดิวตี้ฟรี','ยา','ขนมฝาก','ของที่ระลึก']},
+  {n:'ให้แฟน',i:'💕',c:'#fb7185',k:['ให้แฟน','ของขวัญแฟน','ซื้อให้แฟน','ของแฟน']},
   {n:'วีซ่า/ประกันเดินทาง',i:'🛂',c:'#64748b',k:['วีซ่า','visa','ประกันเดินทาง','ประกันการเดินทาง','ตม','พาสปอร์ต','หนังสือเดินทาง','ภาษีสนามบิน']},
   {n:'ซิม/อินเทอร์เน็ต',i:'📶',c:'#14b8a6',k:['ซิม','sim','esim','อีซิม','โรมมิ่ง','pocket wifi','พ็อกเก็ตไวไฟ','ไวไฟ','เน็ต']},
   {n:'ส่วนต่างแลกเงิน',i:'💱',c:'#a16207',k:[], sys:true},
@@ -999,6 +1110,9 @@ function tripCatOf(text, category){
   if (g === 'เดินทาง') return 'เดินทางในพื้นที่';
   if (category === 'บันเทิง') return 'ทัวร์/ค่าเข้าชม';
   return 'อื่นๆ';
+}
+function companyFromTcat(tcat){
+  return {'ที่พัก':'โรงแรม','อาหาร/เครื่องดื่ม':'ค่าอาหาร/รับรอง','เดินทางในพื้นที่':'แท็กซี่/เดินทาง','ตั๋วเครื่องบิน':'แท็กซี่/เดินทาง','รถไฟ/รถทัวร์':'แท็กซี่/เดินทาง'}[tcat] || 'อื่นๆ (เบิกได้)';
 }
 
 /* ================= ทริป: แลกเงิน / แลกคืน / โอนคืน / หาร ================= */
@@ -1071,14 +1185,37 @@ function stripTripWords(text, members){
   for (const m of (members || [])) if (m !== 'เรา') t = t.replace(new RegExp(m + '\\s*(?:เป็นคน)?(?:จ่าย|ออก|รูด)', 'g'), ' ');
   return stripCurrencyWords(t).replace(/\s+/g, ' ').trim();
 }
-// ==PARSER END==
 
-/* ================= App (PWA + ออฟไลน์ + ทริป) v6.1 ================= */
+/* ================= ให้ยืม / รับคืน ================= */
+/** "ให้ Ry ยืม 1490" / "Ry ยืม 1490" → {person, amount} */
+function parseLend(text){
+  const t = normalize(text);
+  let m = t.match(/ให้\s*(.+?)\s*ยืม(?:เงิน)?/) || t.match(/^(.+?)\s*(?:ขอ)?ยืม(?:เงิน)?/);
+  if (!m || /^(?:เรา|ฉัน|ผม)$/.test(m[1].trim())) return null;
+  const person = m[1].replace(new RegExp(NUMSEQ, 'g'), '').replace(/บาท|เงิน/g, '').trim() || 'ไม่ระบุ';
+  const c = moneyCands(t).filter(x => x.strong);
+  const rest = t.replace(m[0], ' ');
+  return {person: person.slice(0, 30), amount: c.length ? c[0].val : '', note: stripCurrencyWords(rest.replace(new RegExp(NUMSEQ,'g'),' ')).replace(/\s+/g,' ').trim()};
+}
+/** "Ry คืนเงิน 1490" → {person, amount} เฉพาะคนที่มีชื่อในรายการให้ยืม */
+function parseRepay(text, people){
+  const t = normalize(text);
+  if (!/คืน/.test(t) || !people || !people.length) return null;
+  for (const p of people.slice().sort((a,b) => b.length - a.length)){
+    if (new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*(?:โอน|จ่าย)?\\s*คืน', 'i').test(t)){
+      const c = moneyCands(t).filter(x => x.strong);
+      return {person:p, amount: c.length ? c[0].val : ''};
+    }
+  }
+  return null;
+}
+// ==PARSER END==
+/* ================= App v7 (PWA + ออฟไลน์ + ทริป + บัญชี + ค่าใช้จ่ายบริษัท + ให้ยืม) ================= */
 const $ = s => document.querySelector(s);
-const K = { cfg:'pwa_cfg', data:'pwa_data6', queue:'pwa_queue6', demo:'pwa_demo6', auto:'ledger_autosave', synced:'pwa_last_sync', pin:'pwa_pin', tripOff:'pwa_trip_off' };
-const S = { tx:[], trips:[], tlogs:[], budgets:{}, rec:[], view:'month', anchor:new Date(), catType:'expense', catGroup:null, filterCat:null, q:'',
-  queue:[], qTotal:0, form:{}, charts:{}, syncing:false, tripPage:null };
-const LISTS = {tx:'tx', trip:'trips', tlog:'tlogs'};
+const K = { cfg:'pwa_cfg', data:'pwa_data7', queue:'pwa_queue6', demo:'pwa_demo7', auto:'ledger_autosave', synced:'pwa_last_sync', since:'pwa_since7', pin:'pwa_pin', tripOff:'pwa_trip_off' };
+const S = { tx:[], trips:[], tlogs:[], accts:[], budgets:{}, rec:[], view:'month', anchor:new Date(), catType:'expense', catGroup:null, filterCat:null, q:'',
+  queue:[], qTotal:0, form:{}, charts:{}, syncing:false, tripPage:null, ver:0 };
+const LISTS = {tx:'tx', trip:'trips', tlog:'tlogs', acct:'accts'};
 const ME = 'เรา';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1086,7 +1223,7 @@ const money = n => (n < 0 ? '-' : '') + '฿' + Math.abs(+n || 0).toLocaleString
 const fxMoney = (n, cur) => { const c = CURS[cur] || {s:cur}; return c.s + (+n || 0).toLocaleString('th-TH',{maximumFractionDigits: ['JPY','KRW','VND','IDR'].includes(cur) ? 0 : 2}); };
 const shortMoney = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(1)+'M' : Math.abs(v) >= 1e3 ? (v/1e3).toFixed(v%1000?1:0)+'k' : v;
 const r2 = n => Math.round(n * 100) / 100;
-const catMeta = name => (SUB.get(name) && SUB.get(name).i ? SUB.get(name) : GRP.get(name)) || {n:name, i:'🏷️', c:'#94a3b8'};
+const catMeta = name => (SUB.get(name) && SUB.get(name).i ? SUB.get(name) : GRP.get(name)) || TRANSFER_META[name] || {n:name, i:'🏷️', c:'#94a3b8'};
 const icoHtml = m => `<div class="app-ico" style="background:${m.c}22">${m.i}</div>`;
 const gOf = t => groupOf(t.category, t.type);
 const isGroup = name => GRP.has(name);
@@ -1099,6 +1236,17 @@ const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).s
 const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch(e){ return d; } };
 const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); } };
 const todayStr = () => fmt(new Date());
+const x_total = x => x.total === '' || x.total == null ? x.amount : x.total;
+
+/* ---- ประเภทรายการ ---- */
+const isCo = t => t.type === 'expense' && gOf(t) === COMPANY;
+const isXfer = t => t.type === 'transfer';
+const isLoan = t => t.category === LOAN_CAT;
+const isRepay = t => t.category === REPAY_CAT;
+const cExp = t => t.type === 'expense' && !isCo(t) && !isLoan(t);      // นับเป็นรายจ่ายส่วนตัว
+const cInc = t => t.type === 'income' && !isRepay(t);                   // นับเป็นรายรับ
+const coPending = t => isCo(t) && (t.claim === CLAIM.R || t.claim === CLAIM.N || !t.claim);
+const loanOpen = t => (isLoan(t) || isRepay(t)) && t.loanSt !== 'ปิดแล้ว';
 
 function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -1106,6 +1254,33 @@ function toast(msg, ms){
 }
 function openSheet(id){ $(id).classList.add('show'); }
 function closeSheet(id){ $(id).classList.remove('show'); }
+
+/* ================= ที่เก็บในเครื่อง (IndexedDB) ================= */
+const IDB = {
+  db:null,
+  open(){ return new Promise((res, rej) => { if (!window.indexedDB) return rej(new Error('no idb')); const r = indexedDB.open('ledger', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { IDB.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+  get(k){ return new Promise((res, rej) => { const q = IDB.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  set(k, v){ return new Promise((res, rej) => { const tx = IDB.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+};
+let saveT = null;
+function saveLocal(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const d = {tx:S.tx, trips:S.trips, tlogs:S.tlogs, accts:S.accts, budgets:S.budgets, recurring:S.rec};
+    if (IDB.db) IDB.set(K.data, d).catch(() => toast('บันทึกลงเครื่องไม่สำเร็จ'));
+    else jset(K.data, d);
+  }, 250);
+}
+async function loadLocal(){
+  try { await IDB.open(); } catch(e){}
+  if (IDB.db){
+    let d = await IDB.get(K.data).catch(() => null);
+    if (!d){ const old = jget('pwa_data6', null) || jget('pwa_data', null); if (old){ d = old; await IDB.set(K.data, d).catch(() => {}); localStorage.removeItem('pwa_data6'); } }
+    return d;
+  }
+  return jget(K.data, null) || jget('pwa_data6', null);
+}
 
 /* ================= การเชื่อมต่อ ================= */
 (function readHashCfg(){
@@ -1118,7 +1293,7 @@ const isDemo = () => { const c = cfg(); return !(c.url && c.key); };
 
 async function remote(action, args, c){
   c = c || cfg();
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 40000);
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 90000);
   try {
     const r = await fetch(c.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({key:c.key, action, args:args || []}), redirect:'follow', signal:ctl.signal});
     if (!r.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ ' + r.status);
@@ -1137,21 +1312,29 @@ function api(action, ...args){
 
 /* ---- โหมดตัวอย่าง ---- */
 function demoSeed(){
-  const db = {tx:[], trips:[], tlogs:[], budgets:{'อาหารและเครื่องดื่ม':8000,'เครื่องดื่ม':1200,'เดินทาง':3000}, rec:[]};
+  const db = {tx:[], trips:[], tlogs:[], accts:[], budgets:{'อาหารและเครื่องดื่ม':8000,'เครื่องดื่ม':1200,'เดินทาง':3000}, rec:[]};
+  db.accts.push({id:'a1', name:'เงินสด', kind:'เงินสด', opening:3000, main:true, hidden:false, note:''},
+                {id:'a2', name:'UOB', kind:'บัญชีธนาคาร', opening:50000, main:false, hidden:false, note:''},
+                {id:'a3', name:'JCB', kind:'บัตรเครดิต', opening:0, main:false, hidden:false, note:''},
+                {id:'a4', name:'Fleet card', kind:'บัตรบริษัท (บริษัทจ่ายตรง)', opening:0, main:false, hidden:false, note:''});
   const today = new Date();
-  const pick = ['อาหารเช้า','อาหารกลางวัน','อาหารเย็น','เครื่องดื่ม','ค่ารถ/ขนส่งสาธารณะ','ค่าน้ำมัน/ชาร์จรถ','ของออนไลน์/ไอที','ให้แฟน','ค่าไฟ','ของใช้/ซูเปอร์'];
+  const pick = ['อาหารเช้า','อาหารกลางวัน','อาหารเย็น','เครื่องดื่ม','ค่ารถ/ขนส่งสาธารณะ','ค่าน้ำมัน/ชาร์จรถ','ของออนไลน์/ไอที','ให้แฟน','ค่าไฟ','ของใช้/ซูเปอร์','นวด/สปา','ฟิตเนส/กีฬา'];
   for (let i = 0; i < 90; i++){
     const d = addDays(today, -Math.floor(Math.random()*70)), c = pick[i % pick.length];
-    db.tx.push({id:'d'+i, date:fmt(d), type:'expense', category:c, amount:Math.round(40+Math.random()*300), note:['ร้านป้า','เซเว่น','แกร็บ','ร้านประจำ'][i%4], source:'ตัวอย่าง'});
+    db.tx.push({id:'d'+i, date:fmt(d), type:'expense', category:c, amount:Math.round(40+Math.random()*300), note:['ร้านป้า','เซเว่น','แกร็บ','ร้านประจำ'][i%4], source:'ตัวอย่าง', acct: i%3 ? 'a1' : 'a3'});
   }
-  db.tx.push({id:'t1', date:fmt(addDays(today,-20)), type:'expense', category:'RMF', amount:10000, note:'RMF', source:'ตัวอย่าง'});
+  db.tx.push({id:'co1', date:fmt(addDays(today,-3)), type:'expense', category:'ค่าอาหาร/รับรอง', group:COMPANY, amount:3200, note:'เลี้ยงลูกค้า', source:'ตัวอย่าง', acct:'a3', claim:CLAIM.R});
+  db.tx.push({id:'co2', date:fmt(addDays(today,-2)), type:'expense', category:'ที่จอดรถ', group:COMPANY, amount:60, note:'', source:'ตัวอย่าง', acct:'a1', claim:CLAIM.N});
+  db.tx.push({id:'co3', date:fmt(addDays(today,-5)), type:'expense', category:'น้ำมัน', group:COMPANY, amount:1500, note:'Esso', source:'ตัวอย่าง', acct:'a4', claim:CLAIM.D});
+  db.tx.push({id:'ln1', date:fmt(addDays(today,-10)), type:'expense', category:LOAN_CAT, group:'ให้คนอื่น', amount:1490, note:'', source:'ตัวอย่าง', acct:'a1', loan:'Ry', loanSt:'ค้าง'});
+  db.tx.push({id:'t1', date:fmt(addDays(today,-20)), type:'expense', category:'RMF', amount:10000, note:'RMF', source:'ตัวอย่าง', acct:'a2'});
   const ys = fmt(addDays(today, -2)), ye = fmt(addDays(today, 3));
   db.trips.push({id:'tripjp', name:'ญี่ปุ่น (ตัวอย่าง)', icon:'🇯🇵', dest:'ญี่ปุ่น', cur:'JPY', start:ys, end:ye, month:ys.slice(0,7), people:2, budget:60000, estRate:0.23, split:false, members:'', status:'', note:''});
-  db.tlogs.push({id:'x1', trip:'tripjp', kind:'exchange', date:fmt(addDays(today,-5)), thb:20000, fx:90000, cur:'JPY', from:'', to:'', note:''});
-  db.tx.push({id:'j1', date:fmt(addDays(today,-30)), type:'expense', category:'ท่องเที่ยว', group:'ไลฟ์สไตล์', amount:36000, total:36000, note:'ตั๋วเครื่องบิน (2 คน × 18,000)', source:'ตัวอย่าง', trip:'tripjp', tcat:'ตั๋วเครื่องบิน', cur:'THB', fx:'', pay:'', payer:'', shares:'', est:false});
+  db.tlogs.push({id:'x1', trip:'tripjp', kind:'exchange', date:fmt(addDays(today,-5)), thb:20000, fx:90000, cur:'JPY', from:'', to:'', note:'', acct:'a2'});
+  db.tx.push({id:'j1', date:fmt(addDays(today,-30)), type:'expense', category:'ท่องเที่ยว', group:'ไลฟ์สไตล์', amount:36000, total:36000, note:'ตั๋วเครื่องบิน (2 คน × 18,000)', source:'ตัวอย่าง', trip:'tripjp', tcat:'ตั๋วเครื่องบิน', cur:'THB', fx:'', pay:'', payer:'', shares:'', est:false, acct:'a3'});
   db.tx.push({id:'j2', date:ys, type:'expense', category:'ท่องเที่ยว', group:'ไลฟ์สไตล์', amount:266.67, total:266.67, note:'ราเมน', source:'ตัวอย่าง', trip:'tripjp', tcat:'อาหาร/เครื่องดื่ม', cur:'JPY', fx:1200, pay:'cash', payer:'', shares:'', est:false});
   const m0 = new Date(today.getFullYear(), today.getMonth()-2, 1);
-  db.rec.push({id:'r1', name:'เงินเดือน', type:'income', category:'เงินเดือน', amount:35000, day:1, start:ymOf(m0), last:''});
+  db.rec.push({id:'r1', name:'เงินเดือน', type:'income', category:'เงินเดือน', amount:35000, day:1, start:ymOf(m0), last:'', acct:'a2'});
   return db;
 }
 function demoApi(fn, args){
@@ -1163,18 +1346,18 @@ function demoApi(fn, args){
       while (ym <= cur && g++ < 120){
         const p = ym.split('-').map(Number), d = Math.min(r.day, new Date(p[0], p[1], 0).getDate());
         if (ym === cur && d > now.getDate()) break;
-        db.tx.push({id:newId(), date:ym+'-'+pad(d), type:r.type, category:r.category, amount:r.amount, note:r.name+' (ประจำเดือน)', source:'อัตโนมัติ'});
+        db.tx.push({id:newId(), date:ym+'-'+pad(d), type:r.type, category:r.category, amount:r.amount, note:r.name+' (ประจำเดือน)', source:'อัตโนมัติ', acct:r.acct || ''});
         r.last = ym; ym = nextYM(ym);
       }
     }
   };
-  const all = () => ({tx:db.tx, trips:db.trips, tlogs:db.tlogs, budgets:db.budgets, recurring:db.rec});
+  const all = () => ({full:true, now:Date.now(), deleted:[], tx:db.tx, trip:db.trips, tlog:db.tlogs, acct:db.accts, budgets:db.budgets, recurring:db.rec});
   let out;
   switch (fn){
     case 'getAll': applyRec(); out = all(); break;
-    case 'sync': { const st = {tx:db.tx, trips:db.trips, tlogs:db.tlogs}; applyOps(st, args[0] || []); Object.assign(db, st); applyRec(); out = all(); break; }
+    case 'sync': { const st = {tx:db.tx, trips:db.trips, tlogs:db.tlogs, accts:db.accts}; applyOps(st, args[0] || []); Object.assign(db, st); applyRec(); out = all(); break; }
     case 'setBudgets': db.budgets = Object.fromEntries(Object.entries(args[0]).filter(([k,v]) => v > 0)); out = db.budgets; break;
-    case 'addRecurring': { const r = args[0]; db.rec.push({id:'r'+Date.now(), name:r.name || r.category, type:r.type, category:r.category, amount:r.amount, day:+r.date.slice(8,10), start:r.date.slice(0,7), last:''}); applyRec(); out = all(); break; }
+    case 'addRecurring': { const r = args[0]; db.rec.push({id:'r'+Date.now(), name:r.name || r.category, type:r.type, category:r.category, amount:r.amount, day:+r.date.slice(8,10), start:r.date.slice(0,7), last:'', acct:r.acct || ''}); applyRec(); out = {recurring:db.rec}; break; }
     case 'deleteRecurring': db.rec = db.rec.filter(x => x.id !== args[0]); out = db.rec; break;
     default: throw new Error('unknown ' + fn);
   }
@@ -1183,23 +1366,47 @@ function demoApi(fn, args){
 }
 function nextYM(ym){ const p = ym.split('-').map(Number); return p[1] === 12 ? (p[0]+1)+'-01' : p[0]+'-'+pad(p[1]+1); }
 
-/* ================= ข้อมูลในเครื่อง + คิวรอซิงค์ ================= */
+/* ================= ข้อมูล + คิวรอซิงค์ ================= */
 function applyOps(st, ops){
+  const idx = {};
   for (const o of ops){
     const L = LISTS[o.e || 'tx']; if (!L) continue;
-    let list = st[L] || [];
-    if (o.op === 'add'){ if (!list.some(x => x.id === o.id)) list = list.concat([{...o.data, id:o.id}]); }
-    else if (o.op === 'update'){ list = list.map(x => x.id === o.id ? {...x, ...o.data, id:o.id} : x); }
-    else if (o.op === 'delete'){ list = list.filter(x => x.id !== o.id); }
-    st[L] = list;
+    let list = st[L] || (st[L] = []);
+    if (!idx[L]){ idx[L] = new Map(); list.forEach((x, i) => idx[L].set(x.id, i)); }
+    const m = idx[L], i = m.get(o.id);
+    if (o.op === 'add'){ if (i == null){ m.set(o.id, list.length); list.push({...o.data, id:o.id}); } }
+    else if (o.op === 'update'){ if (i != null) list[i] = {...list[i], ...o.data, id:o.id}; }
+    else if (o.op === 'delete'){ if (i != null){ list.splice(i, 1); idx[L] = null; } }
   }
+  if (st === S) S.ver++;
   return st;
 }
 const getQueue = () => jget(K.queue, []);
 const pendingIds = () => new Set(getQueue().filter(o => o.op !== 'delete').map(o => o.id));
-function setData(d){ S.tx = d.tx || []; S.trips = d.trips || []; S.tlogs = d.tlogs || []; S.budgets = d.budgets || {}; S.rec = d.recurring || []; }
-function saveLocal(){ jset(K.data, {tx:S.tx, trips:S.trips, tlogs:S.tlogs, budgets:S.budgets, recurring:S.rec}); }
+function setData(d){ S.tx = d.tx || []; S.trips = d.trips || []; S.tlogs = d.tlogs || []; S.accts = d.accts || []; S.budgets = d.budgets || {}; S.rec = d.recurring || []; S.ver++; }
 const op = (o, e, id, data) => ({op:o, e, id, data});
+function unpack(x){
+  if (!x) return [];
+  if (Array.isArray(x)) return x;
+  return x.r.map(row => { const o = {}; x.k.forEach((k, i) => o[k] = row[i]); return o; });
+}
+/** รวมข้อมูลจากเซิร์ฟเวอร์ (ทั้งหมด หรือ เฉพาะที่เปลี่ยน) */
+function mergeServer(d){
+  for (const [e, L] of Object.entries(LISTS)){
+    const rows = unpack(d[e]);
+    if (d.full){ S[L] = rows; continue; }
+    if (!rows.length) continue;
+    const m = new Map(S[L].map((x, i) => [x.id, i]));
+    for (const r of rows){ const i = m.get(r.id); if (i == null){ m.set(r.id, S[L].length); S[L].push(r); } else S[L][i] = r; }
+  }
+  if (!d.full && d.deleted && d.deleted.length){
+    const del = {}; d.deleted.forEach(([e, id]) => { const L = LISTS[e]; if (L) (del[L] = del[L] || new Set()).add(id); });
+    for (const L in del) S[L] = S[L].filter(x => !del[L].has(x.id));
+  }
+  if (d.budgets) S.budgets = d.budgets;
+  if (d.recurring) S.rec = d.recurring;
+  S.ver++;
+}
 
 function enqueue(ops){
   if (!ops.length) return;
@@ -1211,25 +1418,32 @@ function enqueue(ops){
 
 async function sync(opts){
   opts = opts || {};
-  if (S.syncing) return;
+  if (S.syncing){ if (opts.full) S._fullAfter = true; return; }
   if (!navigator.onLine && !isDemo()){ updateStatus(); if (opts.manual) toast('📴 ออฟไลน์อยู่ จะซิงค์ให้อัตโนมัติเมื่อมีเน็ต'); return; }
   S.syncing = true; updateStatus();
   const sent = getQueue();
+  const since = opts.full ? 0 : (+localStorage.getItem(K.since) || 0);
+  const big = !since && !isDemo();
+  if (big && !S.tx.length) $('#loading').hidden = false;
   try {
-    const data = sent.length ? await api('sync', sent) : await api('getAll');
+    const data = await api('sync', sent, since);
     const rest = getQueue().slice(sent.length);
     jset(K.queue, rest);
-    setData(data);
+    mergeServer(data);
     if (rest.length) applyOps(S, rest);
+    if (data.now) localStorage.setItem(K.since, String(data.now));
     saveLocal(); localStorage.setItem(K.synced, String(Date.now()));
     render();
     if (S.tripPage && $('#tripBg').classList.contains('show')) renderTripPage();
-    if (opts.manual || sent.length) toast(sent.length ? `☁️ ซิงค์แล้ว ${sent.length} รายการ` : '☁️ ข้อมูลล่าสุดแล้ว');
+    if (opts.manual || sent.length) toast(sent.length ? `☁️ ซิงค์แล้ว ${sent.length} รายการ` : (data.full ? `☁️ โหลดข้อมูลทั้งหมดแล้ว (${S.tx.length.toLocaleString('th-TH')} รายการ)` : '☁️ ข้อมูลล่าสุดแล้ว'));
     if (rest.length) setTimeout(sync, 300);
   } catch(e){
     if (e.server) toast('ซิงค์ไม่สำเร็จ: ' + e.message, 5000);
     else if (opts.manual) toast('เชื่อมต่อไม่ได้ – เก็บไว้ในเครื่องก่อน: ' + e.message, 4500);
-  } finally { S.syncing = false; updateStatus(); }
+  } finally {
+    S.syncing = false; $('#loading').hidden = true; updateStatus();
+    if (S._fullAfter){ S._fullAfter = false; sync({full:true, manual:true}); }
+  }
 }
 
 function updateStatus(){
@@ -1263,7 +1477,94 @@ function renderLearn(){
   $('#learnInfo').innerHTML = n ? `🧠 ระบบจำคำของคุณแล้ว ${n} คำ <button type="button" class="mini-btn" id="learnClear">ล้าง</button>` : '🧠 ถ้าระบบเลือกหมวดผิด แก้ในหน้ายืนยันครั้งเดียว ครั้งต่อไปจะจำให้';
 }
 
-/* ================= ทริป: ตัวช่วยคำนวณ ================= */
+/* ================= บัญชี ================= */
+const acctById = id => S.accts.find(a => a.id === id);
+const acctName = id => (acctById(id) || {}).name || '';
+const visibleAccts = () => S.accts.filter(a => !a.hidden);
+const mainAcct = () => (visibleAccts().find(a => a.main) || visibleAccts()[0] || {}).id || '';
+const isCompanyAcct = id => /บริษัท/.test((acctById(id) || {}).kind || '');
+const ACCT_ICON = k => /เงินสด/.test(k) ? '💵' : /บัตรเครดิต/.test(k) ? '💳' : /บริษัท/.test(k) ? '🏢' : /อิเล็ก/.test(k) ? '📱' : '🏦';
+function balances(){
+  const b = {};
+  for (const a of S.accts) b[a.id] = +a.opening || 0;
+  const add = (id, v) => { if (id && id in b) b[id] += v; };
+  for (const t of S.tx){
+    const amt = +t.amount || 0;
+    if (t.type === 'transfer'){ add(t.acct, -amt); add(t.acct2, amt); }
+    else if (t.type === 'income') add(t.acct, amt);
+    else {
+      if (t.trip && t.cur && t.cur !== 'THB' && t.pay === 'cash') continue;
+      if (t.payer && t.payer !== ME) continue;
+      add(t.acct, -(+x_total(t) || 0));
+    }
+  }
+  for (const l of S.tlogs){ if (l.kind === 'exchange') add(l.acct, -(+l.thb || 0)); if (l.kind === 'refund') add(l.acct, +l.thb || 0); }
+  for (const k in b) b[k] = r2(b[k]);
+  return b;
+}
+/** หาบัญชีจากคำพูด → {id, word} */
+function detectAccount(text){
+  const s = ' ' + String(text || '').toLowerCase() + ' ';
+  let best = null;
+  for (const a of visibleAccts()){
+    const n = String(a.name).toLowerCase().trim();
+    if (n.length >= 2 && s.includes(n) && (!best || n.length > best.word.length)) best = {id:a.id, word:a.name};
+  }
+  if (!best && /เงินสด|\bcash\b/.test(s)){ const c = visibleAccts().find(a => /เงินสด/.test(a.kind)); if (c) best = {id:c.id, word:(s.match(/เงินสด|cash/) || [''])[0]}; }
+  return best;
+}
+function stripAccount(note, word){
+  if (!word) return note;
+  const w = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return note.replace(new RegExp('(?:จ่าย|รูด|ตัด|ด้วย|จาก|ผ่าน|บัตร|บัญชี)?\\s*' + w, 'ig'), ' ').replace(/\s+/g, ' ').trim();
+}
+function acctOptions(sel, selected, opts){
+  opts = opts || {};
+  const list = S.accts.filter(a => !a.hidden || a.id === selected);
+  sel.innerHTML = (opts.blank ? `<option value="">${opts.blank}</option>` : '') + list.map(a => `<option value="${esc(a.id)}" ${a.id === selected ? 'selected' : ''}>${ACCT_ICON(a.kind)} ${esc(a.name)}</option>`).join('');
+}
+
+/** "โอน 5000 จาก UOB ไป เงินสด" / "จ่ายบัตร JCB 12000 จาก UOB" / "ถอนเงิน 3000" / "เติม easy pass 1000" */
+function parseTransfer(text){
+  const t = normalize(text);
+  if (!S.accts.length || /ให้|คืน/.test(t)) return null;
+  if (COMPANY_RE.test(t)) return null;
+  const kind = /จ่ายบัตร|ชำระบัตร|จ่ายบิลบัตร/.test(t) ? 'ชำระบัตร' : /ถอน|กดเงิน/.test(t) ? 'ถอนเงิน' : /เติม(?!น้ำมัน|แก๊ส|ลม|ไฟ)/.test(t) ? 'เติมเงิน' : /โอน|ย้ายเงิน/.test(t) ? 'โอน' : null;
+  if (!kind) return null;
+  const low = t.toLowerCase();
+  const found = [];
+  for (const a of visibleAccts()){
+    const n = String(a.name).toLowerCase();
+    const i = low.indexOf(n);
+    if (n.length >= 2 && i >= 0) found.push({id:a.id, i, n});
+  }
+  const cash = visibleAccts().find(a => /เงินสด/.test(a.kind));
+  if (cash && /เงินสด|cash/.test(low) && !found.some(f => f.id === cash.id)) found.push({id:cash.id, i:low.search(/เงินสด|cash/), n:'เงินสด'});
+  found.sort((a, b) => a.i - b.i);
+  // ตัดชื่อซ้อน (เช่น "UOB" ใน "UOB ROP")
+  const uniq = found.filter((f, k) => !found.some((g, j) => j !== k && g.n.length > f.n.length && g.i <= f.i && f.i < g.i + g.n.length));
+  if (!uniq.length && kind !== 'ถอนเงิน') return null;
+  let from = '', to = '';
+  const before = f => low.slice(Math.max(0, f.i - 8), f.i);
+  for (const f of uniq){
+    if (/จาก\s*$/.test(before(f))) from = f.id;
+    else if (/(?:ไป|เข้า|ใส่|บัตร|เติม(?:เงิน)?)\s*$/.test(before(f))) to = f.id;
+  }
+  const rest = uniq.filter(f => f.id !== from && f.id !== to);
+  if (kind === 'ถอนเงิน'){ to = to || (cash ? cash.id : ''); from = from || (rest.find(f => f.id !== to) || {}).id || (visibleAccts().find(a => /ธนาคาร/.test(a.kind)) || {}).id || ''; }
+  else {
+    if (!to && rest.length){ to = (kind === 'โอน' && rest.length > 1) ? rest[1].id : rest[rest.length - 1].id; }
+    if (to && isCompanyAcct(to)) return null;
+    const r2_ = uniq.filter(f => f.id !== to && f.id !== from);
+    if (!from && r2_.length) from = r2_[0].id;
+    if (!from && to !== mainAcct()) from = mainAcct();
+  }
+  if (!from && !to) return null;
+  const c = moneyCands(t).filter(x => x.strong);
+  return {kind, from, to, amount: c.length ? c[0].val : ''};
+}
+
+/* ================= ทริป: ตัวช่วย ================= */
 const tripById = id => S.trips.find(t => t.id === id);
 const membersOf = trip => trip && trip.split ? String(trip.members || '').split(',').map(s => s.trim()).filter(Boolean) : [];
 const tripHeads = trip => membersOf(trip).length || (+trip.people || 0);
@@ -1298,18 +1599,21 @@ function sortedTrips(){
   });
 }
 const liveTrips = () => S.trips.filter(t => tripStatus(t) === 'live');
-const tripTx = id => S.tx.filter(t => t.trip === id);
-const x_total = x => x.total === '' || x.total == null ? x.amount : x.total;
+let _ti = {ver:-1, map:null};
+function tripTx(id){
+  if (_ti.ver !== S.ver){ const m = new Map(); for (const t of S.tx) if (t.trip){ if (!m.has(t.trip)) m.set(t.trip, []); m.get(t.trip).push(t); } _ti = {ver:S.ver, map:m}; }
+  return _ti.map.get(id) || [];
+}
 function tripCost(id){
-  let mine = 0, group = 0;
+  let mine = 0, group = 0, co = 0;
   for (const t of tripTx(id)){
+    if (isCo(t)){ co += +x_total(t) || 0; continue; }
     const sign = t.type === 'income' ? -1 : 1;
     mine += sign * (+t.amount || 0);
     group += sign * (+x_total(t) || 0);
   }
-  return {mine:r2(mine), group:r2(group)};
+  return {mine:r2(mine), group:r2(group), co:r2(co)};
 }
-/** กระเป๋าเงินแยกสกุล · เรทเฉลี่ย = ยอดบาทที่แลก ÷ ยอดเงินที่ได้ (เฉพาะทริปนั้น) */
 function walletOf(trip){
   const out = {};
   const get = c => out[c] = out[c] || {cur:c, inFx:0, inThb:0, outFx:0, spent:0, n:0};
@@ -1343,7 +1647,7 @@ function tripBalances(trip){
   const ensure = m => { if (!(m in net)){ net[m] = 0; paid[m] = 0; owe[m] = 0; } };
   mem.forEach(ensure);
   for (const t of tripTx(trip.id)){
-    if (t.type !== 'expense') continue;
+    if (t.type !== 'expense' || isCo(t)) continue;
     const total = +x_total(t) || 0;
     const payer = t.payer || ME; const sh = sharesOf(t, trip);
     ensure(payer); paid[payer] += total;
@@ -1387,6 +1691,13 @@ function tripInTime(trip, ref){
   return true;
 }
 
+/* ================= ให้ยืม ================= */
+function loanPeople(){ return [...new Set(S.tx.filter(isLoan).map(t => t.loan).filter(Boolean))]; }
+function loanOutstanding(person){
+  let v = 0;
+  for (const t of S.tx){ if (t.loan !== person || !loanOpen(t)) continue; if (isLoan(t)) v += +t.amount || 0; if (isRepay(t)) v -= +t.amount || 0; }
+  return r2(v);
+}
 /* ================= ช่วงเวลา ================= */
 function inPeriod(ds){
   const a = fmt(S.anchor);
@@ -1413,12 +1724,12 @@ function render(){
   $('#periodLabel').textContent = periodLabel();
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
   const P = S.tx.filter(t => inPeriod(t.date));
-  const inc = P.filter(t => t.type === 'income').reduce((s,t) => s + (+t.amount || 0), 0);
-  const exp = P.filter(t => t.type === 'expense').reduce((s,t) => s + (+t.amount || 0), 0);
+  const inc = P.filter(cInc).reduce((s,t) => s + (+t.amount || 0), 0);
+  const exp = P.filter(cExp).reduce((s,t) => s + (+t.amount || 0), 0);
   $('#sumIn').textContent = money(inc);
   $('#sumOut').textContent = money(exp);
   $('#balance').textContent = money(inc - exp);
-  const parts = [renderBanner, renderMonthSum, renderBudgets, renderTrend, () => renderCats(P), renderTrips, renderTax, renderRec, () => renderList(P)];
+  const parts = [renderBanner, renderAccts, renderCo, renderLoans, renderMonthSum, renderBudgets, renderTrend, () => renderCats(P), renderTrips, renderTax, renderRec, () => renderList(P)];
   for (const f of parts){ try { f(); } catch(e){ console.error(e); } }
 }
 
@@ -1441,11 +1752,60 @@ function renderBanner(){
     <button type="button" class="link-btn" data-banner="open">เปิด ›</button>`;
 }
 
+/* ---- บัญชี ---- */
+function acctRowHtml(a, bal){
+  return `<div class="acct-row" data-acct="${esc(a.id)}" role="button" tabindex="0">${icoHtml({i:ACCT_ICON(a.kind), c:'#0ea5e9'})}
+    <div class="cat-info"><div class="cat-top"><span>${esc(a.name)}${a.main ? ' <span class="tag next">หลัก</span>' : ''}</span><span class="${bal < 0 ? 'up' : ''}">${money(bal)}</span></div>
+    <div class="muted small-t">${esc(a.kind || '')}</div></div><span class="chev">›</span></div>`;
+}
+function renderAccts(){
+  $('#acctCard').hidden = false;
+  const b = balances();
+  const vis = visibleAccts(), hid = S.accts.filter(a => a.hidden);
+  if (!S.accts.length){ $('#acctList').innerHTML = '<div class="empty">ยังไม่มีบัญชี · เพิ่มบัญชีเพื่อดูยอดคงเหลือ และระบุว่าจ่ายจากบัญชีไหน (ไม่บังคับ)</div>'; return; }
+  const own = vis.filter(a => !/บริษัท/.test(a.kind));
+  const total = own.reduce((s, a) => s + (b[a.id] || 0), 0);
+  $('#acctList').innerHTML = `<div class="cat-row total">${icoHtml({i:'🧮', c:'#6d5efc'})}<div class="cat-info"><div class="cat-top"><span>รวมทุกบัญชี</span><span>${money(total)}</span></div><div class="muted small-t">ไม่รวมบัตรบริษัท · บัตรเครดิตติดลบ = ยอดค้างชำระ</div></div></div>` +
+    vis.map(a => acctRowHtml(a, b[a.id] || 0)).join('') +
+    (hid.length ? `<details><summary class="lbl-t" style="cursor:pointer">บัญชีที่ซ่อน (${hid.length})</summary>${hid.map(a => acctRowHtml(a, b[a.id] || 0)).join('')}</details>` : '');
+}
+
+/* ---- ค่าใช้จ่ายบริษัท ---- */
+function renderCo(){
+  const all = S.tx.filter(isCo);
+  $('#coCard').hidden = !all.length;
+  if (!all.length) return;
+  const pend = all.filter(coPending);
+  const sum = pend.reduce((s, t) => s + (+t.amount || 0), 0);
+  const nb = pend.filter(t => t.claim === CLAIM.N);
+  const by = {}; pend.forEach(t => by[t.category] = (by[t.category] || 0) + (+t.amount || 0));
+  const ym = ymOf(S.anchor);
+  const direct = all.filter(t => t.claim === CLAIM.D && t.date.slice(0,7) === ym).reduce((s, t) => s + (+t.amount || 0), 0);
+  $('#claimBtn').hidden = !pend.length;
+  $('#coList').innerHTML = `<div class="cat-row total" data-cat="${esc(COMPANY)}" role="button" tabindex="0">${icoHtml({i:'🏢', c:'#0f766e'})}<div class="cat-info"><div class="cat-top"><span>รอเบิก ${pend.length} รายการ</span><span class="amt co">${money(sum)}</span></div>
+    <div class="muted small-t">${nb.length ? `📝 ไม่มีใบเสร็จ ${nb.length} รายการ ${money(nb.reduce((s,t) => s + +t.amount, 0))}` : 'มีใบเสร็จครบ'}${direct ? ` · บริษัทจ่ายตรงเดือนนี้ ${money(direct)}` : ''}</div></div></div>` +
+    Object.entries(by).sort((a,b) => b[1]-a[1]).map(([k, v]) => `<div class="kv"><span>${catMeta(k).i} ${esc(k)}</span><span>${money(v)}</span></div>`).join('') +
+    `<div class="hint">ค่าใช้จ่ายบริษัทไม่นับในรายจ่ายส่วนตัวและงบ · แตะเพื่อดูรายการ</div>`;
+}
+
+/* ---- ให้ยืม ---- */
+function renderLoans(){
+  const people = loanPeople();
+  const rows = people.map(p => ({p, v:loanOutstanding(p)})).filter(x => x.v > 0.5).sort((a,b) => b.v - a.v);
+  $('#loanCard').hidden = !rows.length;
+  if (!rows.length) return;
+  const total = rows.reduce((s, x) => s + x.v, 0);
+  $('#loanList').innerHTML = `<div class="kv"><span>ยอดค้างรับรวม</span><b>${money(total)}</b></div>` + rows.map(x => `<div class="acct-row">${icoHtml({i:'🤲', c:'#e879f9'})}
+    <div class="cat-info"><div class="cat-top"><span>${esc(x.p)}</span><span>${money(x.v)}</span></div></div>
+    <button type="button" class="link-btn" data-repay="${esc(x.p)}">รับคืน</button></div>`).join('') +
+    `<div class="hint">ให้ยืมไม่นับเป็นรายจ่าย · พูดว่า “${esc(rows[0].p)} คืนเงิน ${Math.round(rows[0].v)}” เพื่อปิดยอด</div>`;
+}
+
 function renderMonthSum(){
   const a = S.anchor, ym = ymOf(a);
   const prev = ymOf(new Date(a.getFullYear(), a.getMonth()-1, 1));
   $('#msTitle').textContent = thMonth(ym) + ' เทียบ ' + thMonth(prev);
-  const E = S.tx.filter(t => t.type === 'expense');
+  const E = S.tx.filter(cExp);
   const cur = E.filter(t => t.date.slice(0,7) === ym), pre = E.filter(t => t.date.slice(0,7) === prev);
   const sum = L => L.reduce((s,t) => s + (+t.amount || 0), 0);
   const tc = sum(cur), tp = sum(pre);
@@ -1458,7 +1818,7 @@ function renderMonthSum(){
   const g = L => { const o = {}; L.forEach(t => { const k = gOf(t); o[k] = (o[k] || 0) + (+t.amount || 0); }); return o; };
   const gc = g(cur), gp = g(pre);
   const ups = Object.keys({...gc, ...gp}).map(k => ({k, d:(gc[k] || 0) - (gp[k] || 0)})).filter(x => x.d > 0).sort((x,y) => y.d - x.d).slice(0,3);
-  const inc = S.tx.filter(t => t.type === 'income' && t.date.slice(0,7) === ym).reduce((s,t) => s + (+t.amount || 0), 0);
+  const inc = S.tx.filter(t => cInc(t) && t.date.slice(0,7) === ym).reduce((s,t) => s + (+t.amount || 0), 0);
   $('#monthSum').innerHTML = `<div class="ms-grid">
     <div class="ms-box"><small>จ่ายเดือนนี้</small><b>${money(tc)}</b><small class="${diff == null ? '' : diff > 0 ? 'up' : 'down'}">${diff == null ? '—' : (diff > 0 ? '▲ ' : '▼ ') + Math.abs(diff).toFixed(0) + '%'}</small></div>
     <div class="ms-box"><small>เฉลี่ย/วัน</small><b>${money(Math.round(tc / Math.max(days,1)))}</b><small>${days} วัน</small></div>
@@ -1467,8 +1827,8 @@ function renderMonthSum(){
     ${ups.length ? `<div class="kv"><span>📈 จ่ายเพิ่มขึ้นมากสุด</span><span></span></div>` + ups.map(u => `<div class="kv" style="padding-left:14px"><span>${catMeta(u.k).i} ${esc(u.k)}</span><span class="up">+${money(u.d)}</span></div>`).join('') : '<div class="kv"><span>📉 ไม่มีหมวดไหนจ่ายเพิ่มขึ้น</span><span>👍</span></div>'}`;
 }
 
-/* ---- งบประมาณ (ไม่นับรายการในทริป) ---- */
-function spendFor(key, pred){ return S.tx.reduce((s,t) => s + (t.type === 'expense' && !t.trip && pred(t) && inCat(t, key) ? (+t.amount || 0) : 0), 0); }
+/* ---- งบประมาณ ---- */
+function spendFor(key, pred){ return S.tx.reduce((s,t) => s + (cExp(t) && !t.trip && pred(t) && inCat(t, key) ? (+t.amount || 0) : 0), 0); }
 function barColor(p){ return p >= 100 ? 'var(--out)' : p >= 80 ? 'var(--warn)' : 'var(--in)'; }
 function budgetBar(sp, bud){
   const p = bud ? sp / bud * 100 : 0;
@@ -1500,7 +1860,7 @@ function renderBudgets(){
 function budgetAlerts(list){
   const msgs = [], seen = new Set();
   for (const t of list){
-    if (t.type !== 'expense') continue;
+    if (t.type !== 'expense' || isCo(t) || isLoan(t)) continue;
     if (t.trip){
       const trip = tripById(t.trip);
       if (trip && +trip.budget > 0 && !seen.has('trip' + trip.id)){
@@ -1524,14 +1884,12 @@ function budgetAlerts(list){
 function openBudget(){
   const avg = {};
   const base = new Date(S.anchor.getFullYear(), S.anchor.getMonth(), 1);
-  for (let k = 1; k <= 3; k++){
-    const ym = ymOf(new Date(base.getFullYear(), base.getMonth()-k, 1));
-    for (const t of S.tx) if (t.type === 'expense' && !t.trip && t.date.slice(0,7) === ym){ avg[t.category] = (avg[t.category] || 0) + t.amount/3; const g = gOf(t); if (g !== t.category) avg[g] = (avg[g] || 0) + t.amount/3; }
-  }
+  const yms = new Set([1,2,3].map(k => ymOf(new Date(base.getFullYear(), base.getMonth()-k, 1))));
+  for (const t of S.tx) if (cExp(t) && !t.trip && yms.has(t.date.slice(0,7))){ avg[t.category] = (avg[t.category] || 0) + t.amount/3; const g = gOf(t); if (g !== t.category) avg[g] = (avg[g] || 0) + t.amount/3; }
   const inp = name => `<input type="number" inputmode="numeric" min="0" step="100" data-cat="${esc(name)}" value="${S.budgets[name] || ''}" placeholder="—" aria-label="งบ ${esc(name)}">`;
   const avgTxt = n => avg[n] ? `<small>เฉลี่ย 3 เดือน ${money(Math.round(avg[n]))}</small>` : '';
-  $('#budgetForm').innerHTML = groupsOf('expense').map(g => {
-    const subs = visibleSubs(g.n);
+  $('#budgetForm').innerHTML = groupsOf('expense').filter(g => g.n !== COMPANY).map(g => {
+    const subs = visibleSubs(g.n).filter(s => s.n !== LOAN_CAT);
     const setCount = [g.n, ...subs.map(s => s.n)].filter(n => S.budgets[n]).length;
     return `<details class="bud-grp" ${setCount ? 'open' : ''}><summary>${icoHtml(g)}<span class="bud-name">${esc(g.n)}<small>${setCount ? `ตั้งงบแล้ว ${setCount} รายการ` : subs.length + ' หมวดย่อย'}${avg[g.n] ? ' · เฉลี่ย ' + money(Math.round(avg[g.n])) : ''}</small></span><span class="chev">›</span></summary>
       <label class="bud-row whole">${icoHtml(g)}<span class="bud-name">ทั้งหมวด${avgTxt(g.n)}</span>${inp(g.n)}</label>
@@ -1583,11 +1941,12 @@ function renderRec(){
   const exp = S.rec.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
   $('#recList').innerHTML = `<div class="muted small-t" style="margin-bottom:4px">ต่อเดือน: รับ ${money(inc)} · จ่าย ${money(exp)}</div>` +
     S.rec.slice().sort((a,b) => a.day - b.day).map(r => `<div class="tx">${icoHtml(catMeta(r.category))}
-    <div class="tx-info"><div>${esc(r.name)}</div><div>${esc(groupOf(r.category, r.type))}${isGroup(r.category) ? '' : ' › ' + esc(r.category)} · ทุกวันที่ ${r.day} · ถัดไป ${nextDue(r).toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</div></div>
+    <div class="tx-info"><div>${esc(r.name)}</div><div>${esc(groupOf(r.category, r.type))}${isGroup(r.category) ? '' : ' › ' + esc(r.category)} · ทุกวันที่ ${r.day}${r.acct ? ' · ' + esc(acctName(r.acct)) : ''} · ถัดไป ${nextDue(r).toLocaleDateString('th-TH',{day:'numeric', month:'short'})}</div></div>
     <div class="amt ${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '-'}${money(r.amount)}</div>
     <button type="button" class="del" data-recdel="${esc(r.id)}" aria-label="ยกเลิกรายการประจำ ${esc(r.name)}">✕</button></div>`).join('');
 }
 
+/* ---- กราฟ ---- */
 function drill(keys){
   return (e, els) => {
     if (!els.length || S.view === 'day') return;
@@ -1600,11 +1959,15 @@ function renderTrend(){
   if (!window.Chart){ $('#trendTitle').textContent = 'กราฟต้องโหลดจากเน็ตครั้งแรก'; return; }
   const a = S.anchor, y = a.getFullYear(), m = a.getMonth();
   const agg = {};
+  const yy = String(y), ymA = ymOf(a);
   for (const t of S.tx){
+    const inc = cInc(t), exp = cExp(t);
+    if (!inc && !exp) continue;
+    if (S.view === 'year' ? t.date.slice(0,4) !== yy : S.view === 'month' ? t.date.slice(0,7) !== ymA : false) continue;
     if (S.filterCat && !inCat(t, S.filterCat)) continue;
     const key = S.view === 'year' ? t.date.slice(0,7) : t.date;
     agg[key] = agg[key] || {i:0,e:0};
-    agg[key][t.type === 'income' ? 'i' : 'e'] += +t.amount || 0;
+    agg[key][inc ? 'i' : 'e'] += +t.amount || 0;
   }
   const labels = [], keys = [];
   if (S.view === 'year'){
@@ -1627,7 +1990,7 @@ function renderTrend(){
       data:{labels, datasets:[
         {label:'รายรับ', data:inc, backgroundColor:'#10b981', borderRadius:6, maxBarThickness:18},
         {label:'รายจ่าย', data:exp, backgroundColor:'#f43f5e', borderRadius:6, maxBarThickness:18}]},
-      options:{responsive:true, maintainAspectRatio:false,
+      options:{responsive:true, maintainAspectRatio:false, animation:false,
         plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{callbacks:{label:c => c.dataset.label + ': ' + money(c.raw)}}},
         scales:{x:{grid:{display:false}, ticks:{maxRotation:0, autoSkipPadding:6}}, y:{grid:{color:grid}, ticks:{callback:shortMoney}, beginAtZero:true}},
         onClick:drill(keys)}
@@ -1639,7 +2002,8 @@ function renderTrend(){
 }
 
 function renderCats(P){
-  const list = P.filter(t => t.type === S.catType && (+t.amount || 0) > 0 && (!S.catGroup || gOf(t) === S.catGroup));
+  const ok = S.catType === 'expense' ? cExp : cInc;
+  const list = P.filter(t => ok(t) && (+t.amount || 0) > 0 && (!S.catGroup || gOf(t) === S.catGroup));
   const by = {};
   list.forEach(t => { const k = S.catGroup ? t.category : gOf(t); by[k] = by[k] || {sum:0,n:0}; by[k].sum += +t.amount; by[k].n++; });
   const rows = Object.entries(by).sort((a,b) => b[1].sum - a[1].sum);
@@ -1656,7 +2020,7 @@ function renderCats(P){
     if (!S.charts.donut){
       S.charts.donut = new Chart($('#donutChart'), {
         type:'doughnut', data:{labels, datasets:[{data, backgroundColor:colors, borderWidth:0, hoverOffset:6}]},
-        options:{responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{display:false}, tooltip:{enabled:true, callbacks:{label:c => c.label + ': ' + money(c.raw)}}},
+        options:{responsive:true, maintainAspectRatio:false, animation:false, cutout:'70%', plugins:{legend:{display:false}, tooltip:{enabled:true, callbacks:{label:c => c.label + ': ' + money(c.raw)}}},
           onClick:(e, els) => { if (els.length && S._catRows.length) catRowClick(S._catRows[els[0].index][0]); }}
       });
     } else { const ch = S.charts.donut; ch.data.labels = labels; ch.data.datasets[0].data = data; ch.data.datasets[0].backgroundColor = colors; ch.options.plugins.tooltip.enabled = !!rows.length; ch.update(); }
@@ -1709,51 +2073,62 @@ function renderTrips(){
   $('#tripList').innerHTML = now.map(tripRowHtml).join('') + (past.length ? `<details ${now.length ? '' : 'open'}><summary class="lbl-t" style="cursor:pointer">ทริปที่ผ่านมา (${past.length})</summary>${past.map(tripRowHtml).join('')}</details>` : '');
 }
 
+/* ---- รายการ + ค้นหา ---- */
 function matchQuery(t, q){
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const trip = t.trip ? tripById(t.trip) : null;
-  const hay = (t.note + ' ' + t.category + ' ' + gOf(t) + ' ' + t.source + ' ' + t.amount + ' ' + t.date + ' ' + (trip ? trip.name + ' ' + (t.tcat || '') : '')).toLowerCase();
+  const hay = (t.note + ' ' + t.category + ' ' + gOf(t) + ' ' + t.source + ' ' + t.amount + ' ' + t.date + ' ' + acctName(t.acct) + ' ' + acctName(t.acct2) + ' ' + (t.claim || '') + ' ' + (t.loan || '') + ' ' + (trip ? trip.name + ' ' + (t.tcat || '') : '')).toLowerCase();
   return words.every(w => hay.includes(w.replace(/,/g,'')));
 }
 function txRowHtml(t, pend, inTrip){
+  if (isXfer(t)){
+    const m = catMeta(t.category || 'โอน');
+    return `<div class="tx tap" data-edit="${esc(t.id)}" role="button" tabindex="0">${icoHtml(m)}
+      <div class="tx-info"><div>${esc(t.category || 'โอน')}${pend.has(t.id) ? ' <span class="badge wait">⏳</span>' : ''}</div><div>${esc([(acctName(t.acct) || 'ภายนอก') + ' → ' + (acctName(t.acct2) || 'ภายนอก'), t.note].filter(Boolean).join(' · '))}</div></div>
+      <div class="amt xf">${money(t.amount)}<small>ไม่นับรายรับ/จ่าย</small></div><span class="chev" aria-hidden="true">›</span></div>`;
+  }
   const trip = t.trip ? tripById(t.trip) : null;
   const tc = trip && t.tcat ? TCAT.get(t.tcat) : null;
-  const m = tc || catMeta(t.category), g = gOf(t);
-  const title = tc ? t.tcat : t.category;
-  const sub = [t.note, trip && !inTrip ? (trip.icon || '✈️') + ' ' + trip.name : (inTrip ? '' : g), trip && trip.split && t.payer && t.payer !== ME ? t.payer + 'จ่าย' : ''].filter(Boolean).join(' · ');
-  const badges = (t.source === 'อัตโนมัติ' ? ' <span class="badge">🔁</span>' : '') + (t.est ? ' <span class="badge est">≈ ประมาณ</span>' : '') + (pend.has(t.id) ? ' <span class="badge wait">⏳</span>' : '');
+  const co = isCo(t);
+  const m = co ? catMeta(t.category) : (tc || catMeta(t.category)), g = gOf(t);
+  const title = co ? t.category : (tc ? t.tcat : t.category);
+  const sub = [t.note, trip && !inTrip ? (trip.icon || '✈️') + ' ' + trip.name : (inTrip || trip ? '' : g), trip && trip.split && t.payer && t.payer !== ME ? t.payer + 'จ่าย' : '', acctName(t.acct)].filter(Boolean).join(' · ');
+  const badges = (t.source === 'อัตโนมัติ' ? ' <span class="badge">🔁</span>' : '') + (t.est ? ' <span class="badge est">≈ ประมาณ</span>' : '') +
+    (co ? ` <span class="badge co">🏢 ${esc(t.claim === CLAIM.C ? 'เบิกแล้ว' : t.claim === CLAIM.D ? 'จ่ายตรง' : 'รอเบิก')}</span>` : '') +
+    (isLoan(t) || isRepay(t) ? ` <span class="badge">🤲 ${esc(t.loan || '')} · ${t.loanSt === 'ปิดแล้ว' ? 'คืนแล้ว' : 'ค้าง'}</span>` : '') +
+    (pend.has(t.id) ? ' <span class="badge wait">⏳</span>' : '');
   const fxTxt = t.cur && t.cur !== 'THB' && t.fx !== '' && t.fx != null ? `<small>${fxMoney(t.fx, t.cur)}${t.pay === 'card' ? ' 💳' : ''}</small>` : '';
   const shareTxt = trip && trip.split && t.total !== '' && t.total != null && +t.total !== +t.amount ? `<small>เต็ม ${money(t.total)}</small>` : '';
+  const cls = co ? 'co' : (isLoan(t) || isRepay(t)) ? 'xf' : t.type === 'income' ? 'in' : 'out';
   return `<div class="tx tap" data-edit="${esc(t.id)}" role="button" tabindex="0" aria-label="แก้ไข ${esc(title)} ${money(t.amount)}">${icoHtml(m)}
     <div class="tx-info"><div>${esc(title)}${badges}</div><div>${esc(sub)}</div></div>
-    <div class="amt ${t.type === 'income' ? 'in' : 'out'}">${t.type === 'income' ? '+' : '-'}${money(t.amount)}${fxTxt}${shareTxt}</div><span class="chev" aria-hidden="true">›</span></div>`;
+    <div class="amt ${cls}">${t.type === 'income' ? '+' : '-'}${money(t.amount)}${fxTxt}${shareTxt}</div><span class="chev" aria-hidden="true">›</span></div>`;
 }
 function renderList(P){
   const q = S.q.trim(), pend = pendingIds();
-  const idx = new Map(S.tx.map((t,i) => [t, i]));
   let L = (q ? S.tx.filter(t => matchQuery(t, q)) : P.slice()).filter(t => (+t.amount || 0) > 0 || q);
   if (S.filterCat) L = L.filter(t => inCat(t, S.filterCat));
+  const idx = new Map(S.tx.map((t,i) => [t, i]));
   L.sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : idx.get(b) - idx.get(a));
-  $('#filterChip').innerHTML = S.filterCat ? `<button type="button" class="chip" id="clearFilter">${catMeta(S.filterCat).i} ${esc(S.filterCat)} ✕</button>` : `<span class="muted" style="font-size:12px">${L.length} รายการ</span>`;
+  $('#filterChip').innerHTML = S.filterCat ? `<button type="button" class="chip" id="clearFilter">${catMeta(S.filterCat).i} ${esc(S.filterCat)} ✕</button>` : `<span class="muted" style="font-size:12px">${L.length.toLocaleString('th-TH')} รายการ</span>`;
   $('#searchClear').hidden = !q;
   if (q){
-    const e = L.filter(t => t.type === 'expense').reduce((s,t) => s + +t.amount, 0), i = L.filter(t => t.type === 'income').reduce((s,t) => s + +t.amount, 0);
+    const e = L.filter(cExp).reduce((s,t) => s + +t.amount, 0), i = L.filter(cInc).reduce((s,t) => s + +t.amount, 0), c = L.filter(isCo).reduce((s,t) => s + +t.amount, 0);
     $('#searchSum').hidden = false;
-    $('#searchSum').innerHTML = `พบ <b>${L.length}</b> รายการ (ทุกช่วงเวลา) · จ่าย <b style="color:var(--out)">${money(e)}</b>${i ? ` · รับ <b style="color:var(--in)">${money(i)}</b>` : ''}`;
+    $('#searchSum').innerHTML = `พบ <b>${L.length.toLocaleString('th-TH')}</b> รายการ (ทุกช่วงเวลา) · จ่าย <b style="color:var(--out)">${money(e)}</b>${i ? ` · รับ <b style="color:var(--in)">${money(i)}</b>` : ''}${c ? ` · บริษัท <b style="color:var(--co)">${money(c)}</b>` : ''}`;
   } else $('#searchSum').hidden = true;
   if (!L.length){ $('#txList').innerHTML = `<div class="empty">${q ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการ · พิมพ์หรือพูดในช่องด้านบนได้เลย'}</div>`; return; }
   const LIMIT = 300, groups = {};
   L.slice(0, LIMIT).forEach(t => (groups[t.date] = groups[t.date] || []).push(t));
   let html = '';
   for (const [d, arr] of Object.entries(groups)){
-    const net = arr.reduce((s,t) => s + (t.type === 'income' ? +t.amount : -t.amount), 0);
+    const net = arr.reduce((s,t) => s + (cInc(t) ? +t.amount : cExp(t) ? -t.amount : 0), 0);
     html += `<div class="day-h"><span>${parseD(d).toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'short', year:'2-digit'})}</span><span>${net >= 0 ? '+' : ''}${money(net)}</span></div>`;
     html += arr.map(t => txRowHtml(t, pend, false)).join('');
   }
-  if (L.length > LIMIT) html += `<div class="empty">แสดง ${LIMIT} รายการล่าสุดจาก ${L.length}</div>`;
+  if (L.length > LIMIT) html += `<div class="empty">แสดง ${LIMIT} รายการล่าสุดจาก ${L.length.toLocaleString('th-TH')} · ใช้ช่องค้นหาเพื่อหารายการเก่า</div>`;
   $('#txList').innerHTML = html;
 }
-
 /* ================= ฟอร์มรายการ ================= */
 function tripChoices(cur){
   const list = sortedTrips().filter(t => tripStatus(t) !== 'past' || t.id === cur);
@@ -1768,23 +2143,49 @@ function renderTripPick(){
   $('#tripPick').innerHTML = chips.join('');
   const on = $('#tripPick .grp-chip.on'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
 }
+function renderAcctField(){
+  const f = S.form, trip = f.trip ? tripById(f.trip) : null;
+  const foreignCash = trip && f.cur && f.cur !== 'THB' && f.pay === 'cash';
+  const show = S.accts.length && f.type !== 'transfer' && !foreignCash && !(trip && trip.split && f.payer && f.payer !== ME);
+  $('#acctWrap').hidden = !show;
+  if (show){ if (!f.acct || !acctById(f.acct)) f.acct = mainAcct(); acctOptions($('#fAcct'), f.acct, {blank:'— ไม่ระบุ'}); }
+}
 function renderPicker(){
   const f = S.form, t = f.type;
+  const xfer = t === 'transfer';
+  $('#catWrap').hidden = xfer; $('#xferWrap').hidden = !xfer;
+  if (xfer){
+    acctOptions($('#fFrom'), f.acct || '', {blank:'— ภายนอก'}); acctOptions($('#fTo'), f.acct2 || '', {blank:'— ภายนอก'});
+    $('#curSym').textContent = '฿'; $('#thbLine').hidden = true; $('#fCur').hidden = true; $('#acctWrap').hidden = true; $('#fRecWrap').hidden = true;
+    return;
+  }
+  $('#tripPickWrap').hidden = t !== 'expense';
   renderTripPick();
   const trip = f.trip ? tripById(f.trip) : null;
   $('#normalPick').hidden = !!trip; $('#tripFields').hidden = !trip;
   $('#fCur').hidden = !trip;
+  $('#loanWrap').hidden = trip || f.category !== LOAN_CAT;
   if (!trip){
     $('#grpRow').innerHTML = groupsOf(t).map(g => `<button type="button" class="grp-chip ${f.group === g.n ? 'on' : ''}" data-g="${esc(g.n)}">${g.i} ${esc(g.n)}</button>`).join('');
     const g = GRP.get(f.group);
     $('#catGrid').innerHTML = (g ? `<button type="button" class="cat-opt whole ${f.category === g.n ? 'on' : ''}" data-c="${esc(g.n)}">${icoHtml(g)}<span>ทั้งหมวด</span></button>` : '') +
       visibleSubs(f.group).map(c => `<button type="button" class="cat-opt ${f.category === c.n ? 'on' : ''}" data-c="${esc(c.n)}">${icoHtml(c)}<span>${esc(c.n)}</span></button>`).join('');
     const sel = f.category, sg = groupOf(sel, t);
-    $('#selCat').innerHTML = `เลือกแล้ว: <b>${catMeta(sg).i} ${esc(sg)}</b>${isGroup(sel) ? ' <span class="muted">(ทั้งหมวด)</span>' : ` › <b>${catMeta(sel).i} ${esc(sel)}</b>`}`;
+    $('#selCat').innerHTML = `เลือกแล้ว: <b>${catMeta(sg).i} ${esc(sg)}</b>${isGroup(sel) ? ' <span class="muted">(ทั้งหมวด)</span>' : ` › <b>${catMeta(sel).i} ${esc(sel)}</b>`}` +
+      (sel === LOAN_CAT ? ' <span class="muted">· ไม่นับเป็นรายจ่าย ติดตามยอดคืนได้</span>' : '');
+    const co = sg === COMPANY;
+    $('#claimWrap').hidden = !co;
+    if (co){ if (!f.claim) f.claim = isCompanyAcct(f.acct) ? CLAIM.D : CLAIM.R; document.querySelectorAll('#claimSeg button').forEach(b => b.classList.toggle('on', b.dataset.cl === f.claim)); }
     $('#curSym').textContent = '฿'; $('#thbLine').hidden = true;
+    $('#fRecWrap').hidden = !!f.id || co || sel === LOAN_CAT;
+    renderAcctField();
     const on = $('#grpRow .grp-chip.on'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
     return;
   }
+  $('#fRecWrap').hidden = true;
+  $('#fCo').checked = !!f.co;
+  $('#claimWrap').hidden = !f.co;
+  if (f.co){ if (!f.claim) f.claim = CLAIM.R; document.querySelectorAll('#claimSeg button').forEach(b => b.classList.toggle('on', b.dataset.cl === f.claim)); }
   $('#tcatGrid').innerHTML = TRIP_CATS.filter(c => !c.sys || f.tcat === c.n).map(c => `<button type="button" class="cat-opt ${f.tcat === c.n ? 'on' : ''}" data-tc="${esc(c.n)}">${icoHtml(c)}<span>${esc(c.n)}</span></button>`).join('');
   const curs = [...new Set(['THB', trip.cur, ...Object.keys(walletOf(trip)), f.cur].filter(Boolean))];
   $('#fCur').innerHTML = curs.map(c => `<option value="${c}" ${f.cur === c ? 'selected' : ''}>${c}</option>`).join('');
@@ -1793,13 +2194,14 @@ function renderPicker(){
   $('#payWrap').hidden = !foreign;
   document.querySelectorAll('#paySeg button').forEach(b => b.classList.toggle('on', b.dataset.p === f.pay));
   const mem = membersOf(trip);
-  $('#splitWrap').hidden = !mem.length;
+  $('#splitWrap').hidden = !mem.length || f.co;
   if (mem.length){
     if (!f.shares || !f.shares.length) f.shares = mem.slice();
     $('#payerRow').innerHTML = mem.map(m => `<button type="button" class="mem ${(f.payer || ME) === m ? 'on' : ''}" data-payer="${esc(m)}">${esc(m)}</button>`).join('');
     $('#shareRow').innerHTML = mem.map(m => `<button type="button" class="mem ${f.shares.includes(m) ? 'on' : ''}" data-share="${esc(m)}">${esc(m)}</button>`).join('');
   }
-  $('#selCat').innerHTML = `${esc(trip.icon || '✈️')} <b>${esc(trip.name)}</b> › ${(TCAT.get(f.tcat) || {i:''}).i} <b>${esc(f.tcat)}</b> <span class="muted">(ภาพรวมนับเป็น 🎉 ไลฟ์สไตล์ › ✈️ ท่องเที่ยว)</span>`;
+  $('#selCat').innerHTML = `${esc(trip.icon || '✈️')} <b>${esc(trip.name)}</b> › ${(TCAT.get(f.tcat) || {i:''}).i} <b>${esc(f.tcat)}</b> <span class="muted">${f.co ? '(🏢 ค่าใช้จ่ายบริษัท · ไม่นับในค่าใช้จ่ายทริป)' : '(ภาพรวมนับเป็น 🎉 ไลฟ์สไตล์ › ✈️ ท่องเที่ยว)'}</span>`;
+  renderAcctField();
   updateThb();
 }
 function updateThb(){
@@ -1817,7 +2219,7 @@ function updateThb(){
     }
     $('#thbInfo').innerHTML = f.thbDirty ? '✍️ ยอดจริงที่แก้เอง' : r ? `${r.est || f.pay === 'card' ? '≈ ประมาณ · ' : ''}${esc(r.src)} 1 ${f.cur} = ${r.rate.toFixed(4)} ฿` : '⚠️ ยังไม่มีเรท ใส่ยอดบาทเอง';
   }
-  if (trip.split && isFinite(total) && total > 0){
+  if (trip.split && !f.co && isFinite(total) && total > 0){
     const mine = myShare(total, trip, f.shares);
     $('#shareInfo').textContent = `หาร ${f.shares.length} คน · คนละ ${money(r2(total / f.shares.length))} · นับเป็นรายจ่ายของเรา ${money(mine)}`;
   } else if (trip.split) $('#shareInfo').textContent = '';
@@ -1825,7 +2227,8 @@ function updateThb(){
 function setFormType(t){
   S.form.type = t;
   document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  if (t === 'income') S.form.trip = '';
+  if (t !== 'expense') S.form.trip = '';
+  if (t === 'transfer'){ S.form.category = S.form.xkind || 'โอน'; renderPicker(); return; }
   const cur = S.form.category;
   const valid = cur && ((GRP.get(cur) && GRP.get(cur).t === t) || (SUB.get(cur) && SUB.get(cur).t === t && !SUB.get(cur).hidden));
   if (!valid) S.form.category = t === 'expense' ? mealByTime('') : DEFAULT_CAT[t];
@@ -1853,22 +2256,27 @@ function updateRecLabel(){
   const d = $('#fDate').value;
   $('#fRecLbl').textContent = '🔁 ทำซ้ำทุกเดือน' + (/^\d{4}-\d{2}-\d{2}$/.test(d) ? ` (ทุกวันที่ ${+d.slice(8,10)})` : '') + (isDemo() || navigator.onLine ? '' : ' · ต้องต่อเน็ต');
 }
+function updateNoteCnt(){ const n = $('#fNote').value.length; $('#noteCnt').textContent = n > 150 ? `${n}/1000` : ''; }
 function openForm(item, opts){
   opts = opts || {};
   const editing = !!(item && item.id);
   item = item || {type:'expense', category:mealByTime(''), amount:'', note:'', date:todayStr()};
   const sh = typeof item.shares === 'string' ? item.shares.split(',').map(s => s.trim()).filter(Boolean) : (item.shares || []);
+  const coTrip = !!(item.trip && isCo(item));
   S.form = {type:item.type, category:item.category, group:null, id: editing ? item.id : null, raw:item.raw || null, source:item.source,
     parsedCat:item.category, origCat: editing ? item.category : null, trip:item.trip || '', tcat:item.tcat || '', cur:item.cur || '', pay:item.pay || '',
-    payer:item.payer || ME, shares:sh, thbDirty: !!(editing && item.cur && item.cur !== 'THB' && item.pay === 'card' && !item.est), after:opts.after};
+    payer:item.payer || ME, shares:sh, thbDirty: !!(editing && item.cur && item.cur !== 'THB' && item.pay === 'card' && !item.est), after:opts.after,
+    acct:item.acct || '', acct2:item.acct2 || '', claim:item.claim || '', loan:item.loan || '', loanSt:item.loanSt || '', co: coTrip || !!item.co, xkind: item.type === 'transfer' ? item.category : ''};
   document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === item.type));
   S.form.group = groupOf(S.form.category, item.type);
   const fx = item.cur && item.cur !== 'THB';
   $('#fAmount').value = fx ? (item.fx ?? '') : (S.form.trip && item.total !== '' && item.total != null ? item.total : item.amount);
   $('#fThb').value = fx ? (item.total ?? item.amount ?? '') : '';
-  $('#fNote').value = item.note || ''; $('#fDate').value = item.date;
+  $('#fNote').value = item.note || ''; $('#fDate').value = item.date; $('#fLoan').value = item.loan || '';
+  updateNoteCnt();
   if (S.form.trip) setFormTrip(S.form.trip); else renderPicker();
-  $('#fRec').checked = !!opts.recurring; $('#fRecWrap').hidden = editing || !!S.form.trip; updateRecLabel();
+  $('#fRec').checked = !!opts.recurring; updateRecLabel();
+  if (editing || S.form.trip) $('#fRecWrap').hidden = true;
   $('#deleteBtn').hidden = !editing;
   const n = S.qTotal - S.queue.length;
   $('#sheetTitle').textContent = editing ? '✏️ แก้ไขรายการ' : opts.recurring ? '🔁 เพิ่มรายการประจำ' : S.qTotal > 1 ? `ยืนยันรายการ (${n}/${S.qTotal})` : (item.raw ? 'ยืนยันรายการ' : 'เพิ่มรายการ');
@@ -1879,6 +2287,7 @@ function openForm(item, opts){
 }
 function closeForm(){ closeSheet('#sheetBg'); S.queue = []; S.qTotal = 0; }
 const offlineTag = () => (!navigator.onLine && !isDemo()) ? ' · 📴 เก็บในเครื่อง จะซิงค์เมื่อมีเน็ต' : '';
+const BLANK_EXTRA = {trip:'', tcat:'', cur:'', fx:'', pay:'', payer:'', shares:'', total:'', est:false, acct:'', acct2:'', claim:'', loan:'', loanSt:''};
 
 function buildTripTx(base, trip, p){
   const foreign = p.cur && p.cur !== 'THB';
@@ -1888,10 +2297,13 @@ function buildTripTx(base, trip, p){
     if (r && p.fx > 0){ total = r2(p.fx * r.rate); est = r.est || p.pay === 'card'; }
   }
   if (!(total > 0)) return null;
-  const shares = trip.split ? (p.shares && p.shares.length ? p.shares : membersOf(trip)) : [];
-  return {...base, type:'expense', category:TRAVEL_CAT, group:groupOf(TRAVEL_CAT, 'expense'), trip:trip.id, tcat:p.tcat || 'อื่นๆ',
-    cur:p.cur || 'THB', fx: foreign ? p.fx : '', pay: foreign ? (p.pay || 'cash') : '', payer: trip.split ? (p.payer || ME) : '',
-    shares: shares.join(','), total: r2(total), amount: myShare(total, trip, shares), est};
+  const shares = trip.split && !p.co ? (p.shares && p.shares.length ? p.shares : membersOf(trip)) : [];
+  const tx = {...BLANK_EXTRA, ...base, type:'expense', category:TRAVEL_CAT, group:groupOf(TRAVEL_CAT, 'expense'), trip:trip.id, tcat:p.tcat || 'อื่นๆ',
+    cur:p.cur || 'THB', fx: foreign ? p.fx : '', pay: foreign ? (p.pay || 'cash') : '', payer: trip.split && !p.co ? (p.payer || ME) : '',
+    shares: shares.join(','), total: r2(total), amount: p.co ? r2(total) : myShare(total, trip, shares), est,
+    acct: foreign && (p.pay || 'cash') === 'cash' ? '' : (p.acct || '')};
+  if (p.co){ const cs = p.coCat || (p.raw ? companySubOf(p.raw) : 'อื่นๆ (เบิกได้)'); tx.category = cs !== 'อื่นๆ (เบิกได้)' ? cs : companyFromTcat(tx.tcat); tx.group = COMPANY; tx.claim = p.claim || CLAIM.R; }
+  return tx;
 }
 
 async function saveForm(){
@@ -1900,25 +2312,33 @@ async function saveForm(){
   const date = $('#fDate').value;
   if (!(amount > 0) || amount > 1e11){ toast('กรุณาใส่จำนวนเงินให้ถูกต้อง'); $('#fAmount').focus(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('กรุณาเลือกวันที่'); return; }
-  const note = $('#fNote').value.trim();
+  const note = $('#fNote').value.trim().slice(0, 1000);
   const source = f.id ? (f.source || 'พิมพ์') : (f.raw ? 'เสียง/พิมพ์' : 'พิมพ์');
   let tx;
-  const trip = f.trip ? tripById(f.trip) : null;
-  if (trip){
+  const trip = f.type === 'expense' && f.trip ? tripById(f.trip) : null;
+  if (f.type === 'transfer'){
+    const from = $('#fFrom').value, to = $('#fTo').value;
+    if (!from && !to){ toast('เลือกบัญชีต้นทางหรือปลายทาง'); return; }
+    if (from === to){ toast('บัญชีต้นทางและปลายทางต้องต่างกัน'); return; }
+    tx = {...BLANK_EXTRA, date, type:'transfer', category: f.xkind || 'โอน', group:'โอน', amount:r2(amount), note, source, acct:from, acct2:to};
+  } else if (trip){
     const foreign = f.cur && f.cur !== 'THB';
     const thb = foreign ? parseFloat($('#fThb').value) : amount;
-    tx = buildTripTx({date, note, source}, trip, {cur:f.cur, fx: foreign ? amount : '', total: thb, thbDirty: foreign && f.thbDirty, pay:f.pay, payer:f.payer, shares:f.shares, tcat:f.tcat});
+    tx = buildTripTx({date, note, source}, trip, {cur:f.cur, fx: foreign ? amount : '', total: thb, thbDirty: foreign && f.thbDirty, pay:f.pay, payer:f.payer, shares:f.shares, tcat:f.tcat, acct:$('#acctWrap').hidden ? '' : $('#fAcct').value, co:f.co, claim:f.claim, raw:f.raw, coCat: f.origCat && groupOf(f.origCat, 'expense') === COMPANY ? f.origCat : ''});
     if (!tx){ toast('ใส่ยอดเป็นบาทด้วย (ยังไม่มีเรทแลกเงินของทริปนี้)'); $('#fThb').focus(); return; }
     if (foreign && f.pay === 'cash' && (f.payer || ME) === ME){
       const w = walletOf(trip)[f.cur]; const before = (w ? w.bal : 0) + (f.id ? (+(S.tx.find(x => x.id === f.id) || {}).fx || 0) : 0);
       if (before - amount < 0) toast(`⚠️ เงิน${f.cur}ในกระเป๋าไม่พอ (เหลือ ${fxMoney(before, f.cur)}) · บันทึกแล้วแต่ยอดกระเป๋าจะติดลบ`, 4500);
     }
   } else {
-    tx = {date, type:f.type, category:f.category || DEFAULT_CAT[f.type], group:groupOf(f.category, f.type), amount:r2(amount), note, source,
-      trip:'', tcat:'', cur:'', fx:'', pay:'', payer:'', shares:'', total:'', est:false};
+    const cat = f.category || DEFAULT_CAT[f.type];
+    tx = {...BLANK_EXTRA, date, type:f.type, category:cat, group:groupOf(cat, f.type), amount:r2(amount), note, source, acct: $('#acctWrap').hidden ? '' : $('#fAcct').value};
+    if (groupOf(cat, f.type) === COMPANY) tx.claim = f.claim || CLAIM.R;
+    if (cat === LOAN_CAT){ tx.loan = $('#fLoan').value.trim() || 'ไม่ระบุ'; tx.loanSt = f.loanSt || 'ค้าง'; }
+    if (f.id && isRepay({category:f.origCat})){ tx.category = REPAY_CAT; tx.loan = f.loan; tx.loanSt = f.loanSt; tx.group = 'รายรับอื่นๆ'; }
   }
   let learnedWord = null;
-  if (!trip && ((f.raw && tx.category !== f.parsedCat) || (f.id && tx.category !== f.origCat))) learnedWord = learnFrom(tx.note, tx.category, tx.type);
+  if (!trip && f.type !== 'transfer' && ((f.raw && tx.category !== f.parsedCat) || (f.id && tx.category !== f.origCat)) && tx.group !== COMPANY && tx.category !== LOAN_CAT) learnedWord = learnFrom(tx.note, tx.category, tx.type);
   const learnMsg = learnedWord ? ` · 🧠 จำแล้ว “${learnedWord}”` : '';
 
   if (f.id){
@@ -1928,20 +2348,20 @@ async function saveForm(){
     toast('✅ แก้ไขแล้ว' + learnMsg + (al ? ' · ' + al : '') + offlineTag(), 3800);
     return;
   }
-  if ($('#fRec').checked && !trip){
+  if ($('#fRec').checked && !trip && f.type !== 'transfer' && !$('#fRecWrap').hidden){
     if (!isDemo() && !navigator.onLine){ toast('📴 การตั้งรายการประจำต้องต่ออินเทอร์เน็ต', 4500); return; }
     const btn = $('#saveBtn'); btn.disabled = true;
     try {
-      if (getQueue().length) await sync();
-      const d = await api('addRecurring', {name: tx.note || tx.category, type:tx.type, category:tx.category, group:tx.group, amount:tx.amount, date:tx.date});
-      setData(d); applyOps(S, getQueue()); saveLocal(); render();
+      const d = await api('addRecurring', {name: tx.note || tx.category, type:tx.type, category:tx.category, group:tx.group, amount:tx.amount, date:tx.date, acct:tx.acct});
+      if (d && d.recurring) S.rec = d.recurring;
+      await sync();
       toast(`🔁 ตั้งรายการประจำแล้ว: ทุกวันที่ ${+date.slice(8,10)} ${money(tx.amount)}`, 3500);
     } catch(e){ toast('ไม่สำเร็จ: ' + (e.message || e)); return; }
     finally { btn.disabled = false; }
   } else {
     enqueue([op('add', 'tx', newId(), tx)]);
     const al = budgetAlerts([tx]);
-    const label = trip ? `${trip.icon || '✈️'} ${tx.tcat}` : `${catMeta(tx.category).i} ${tx.category}`;
+    const label = tx.type === 'transfer' ? `🔄 ${tx.category} ${acctName(tx.acct) || 'ภายนอก'} → ${acctName(tx.acct2) || 'ภายนอก'}` : trip ? `${trip.icon || '✈️'} ${tx.tcat}` : `${catMeta(tx.category).i} ${tx.category}`;
     toast(`✅ บันทึก ${label} ${money(tx.amount)}` + learnMsg + (al ? ' · ' + al : '') + offlineTag(), al || learnMsg ? 4500 : 2800);
   }
   if (S.queue.length) openForm(S.queue.shift()); else { const after = f.after; closeForm(); if (after) after(); }
@@ -1952,6 +2372,67 @@ function deleteCurrent(){
   enqueue([op('delete', 'tx', t.id)]); closeForm(); toast('ลบแล้ว' + offlineTag());
 }
 
+/* ================= บัญชี ================= */
+let acEditing = null;
+function openAcct(id){
+  acEditing = id ? acctById(id) : null;
+  const a = acEditing || {name:'', kind:S.accts.length ? 'บัญชีธนาคาร' : 'เงินสด', opening:0, main:!S.accts.length, hidden:false};
+  $('#acTitle').textContent = acEditing ? `${ACCT_ICON(a.kind)} ${a.name}` : '🏦 เพิ่มบัญชี';
+  $('#acName').value = a.name; $('#acKind').value = a.kind || 'บัญชีธนาคาร'; $('#acOpen').value = a.opening || 0;
+  $('#acMain').checked = !!a.main; $('#acHidden').checked = !!a.hidden;
+  $('#acAdjWrap').hidden = !acEditing;
+  if (acEditing){
+    const bal = balances()[a.id] || 0;
+    const n = S.tx.filter(t => t.acct === a.id || t.acct2 === a.id).length;
+    $('#acInfo').hidden = false; $('#acInfo').innerHTML = `ยอดคงเหลือในแอป <b>${money(bal)}</b> · ${n.toLocaleString('th-TH')} รายการ <button type="button" class="mini-btn" id="acShow">ดูรายการ</button>`;
+    $('#acReal').value = '';
+  } else $('#acInfo').hidden = true;
+  openSheet('#acBg');
+}
+function saveAcct(){
+  const name = $('#acName').value.trim();
+  if (!name){ toast('ใส่ชื่อบัญชี'); return; }
+  if (S.accts.some(a => a.name.toLowerCase() === name.toLowerCase() && (!acEditing || a.id !== acEditing.id))){ toast('มีชื่อบัญชีนี้แล้ว'); return; }
+  const data = {name, kind:$('#acKind').value, opening:+$('#acOpen').value || 0, main:$('#acMain').checked, hidden:$('#acHidden').checked, note: acEditing ? acEditing.note || '' : ''};
+  const id = acEditing ? acEditing.id : 'a' + Date.now().toString(36);
+  const ops = [op(acEditing ? 'update' : 'add', 'acct', id, data)];
+  if (data.main) S.accts.filter(a => a.main && a.id !== id).forEach(a => ops.push(op('update', 'acct', a.id, {...a, main:false})));
+  enqueue(ops); closeSheet('#acBg'); toast(`🏦 บันทึกบัญชี “${name}” แล้ว` + offlineTag());
+}
+function adjustAcct(){
+  if (!acEditing) return;
+  const real = parseFloat($('#acReal').value);
+  if (!isFinite(real)){ toast('ใส่ยอดจริงตอนนี้'); $('#acReal').focus(); return; }
+  const diff = r2(real - (balances()[acEditing.id] || 0));
+  if (Math.abs(diff) < 0.01){ toast('ยอดตรงกันแล้ว'); return; }
+  const tx = {...BLANK_EXTRA, date:todayStr(), type:'transfer', category:'ปรับยอด', group:'โอน', amount:Math.abs(diff), note:`ปรับยอด ${acEditing.name} ให้เป็น ${money(real)}`, source:'ระบบ',
+    acct: diff < 0 ? acEditing.id : '', acct2: diff > 0 ? acEditing.id : ''};
+  enqueue([op('add', 'tx', newId(), tx)]); closeSheet('#acBg'); toast(`⚖️ ปรับยอด ${acEditing.name} ${diff > 0 ? '+' : ''}${money(diff)}`);
+}
+
+/* ================= เบิกแล้ว ================= */
+function openClaim(){
+  const pend = S.tx.filter(coPending).sort((a, b) => a.date < b.date ? -1 : 1);
+  $('#clList').innerHTML = pend.slice(0, 400).map(t => `<label class="chk-row"><input type="checkbox" data-cl="${esc(t.id)}" checked>${icoHtml(catMeta(t.category))}
+    <div class="cat-info"><div class="cat-top"><span>${esc(t.category)}</span><span>${money(t.amount)}</span></div><div>${parseD(t.date).toLocaleDateString('th-TH',{day:'numeric', month:'short', year:'2-digit'})} · ${esc(t.claim || CLAIM.R)}${t.note ? ' · ' + esc(t.note) : ''}</div></div></label>`).join('') || '<div class="empty">ไม่มีรายการรอเบิก</div>';
+  acctOptions($('#clAcct'), mainAcct(), {blank:'— ไม่บันทึกรับเงิน'});
+  $('#clDate').value = todayStr();
+  updateClaimSum(); openSheet('#clBg');
+}
+function updateClaimSum(){
+  const ids = [...document.querySelectorAll('#clList input:checked')].map(i => i.dataset.cl);
+  const sum = S.tx.filter(t => ids.includes(t.id)).reduce((s, t) => s + (+t.amount || 0), 0);
+  $('#clSum').innerHTML = `เลือก <b>${ids.length}</b> รายการ · รวม <b>${money(sum)}</b>`;
+  return {ids, sum:r2(sum)};
+}
+function saveClaim(){
+  const {ids, sum} = updateClaimSum();
+  if (!ids.length){ toast('เลือกอย่างน้อย 1 รายการ'); return; }
+  const ops = S.tx.filter(t => ids.includes(t.id)).map(t => op('update', 'tx', t.id, {...t, claim:CLAIM.C}));
+  const acct = $('#clAcct').value;
+  if (acct) ops.push(op('add', 'tx', newId(), {...BLANK_EXTRA, date:$('#clDate').value || todayStr(), type:'transfer', category:'รับเงินเบิก', group:'โอน', amount:sum, note:`รับเงินเบิกค่าใช้จ่ายบริษัท ${ids.length} รายการ`, source:'ระบบ', acct:'', acct2:acct}));
+  enqueue(ops); closeSheet('#clBg'); toast(`✅ เบิกแล้ว ${ids.length} รายการ ${money(sum)}` + offlineTag());
+}
 /* ================= ฟอร์มทริป ================= */
 let tfResolve = null, tfEditing = null;
 function fillCurSelect(sel, val){
@@ -1979,6 +2460,7 @@ function openTripForm(pre, opts){
   $('#tfRate').value = pre.estRate || '';
   $('#tfSplit').checked = !!pre.split;
   $('#tfMembers').value = pre.members || (pre.split ? 'เรา, ' : '');
+  $('#tfNote').value = pre.note || '';
   $('#tfDelete').hidden = !tfEditing;
   const ex = !tfEditing && opts.offerExisting ? sortedTrips().slice(0, 6) : [];
   $('#tfExisting').innerHTML = ex.length ? `<div class="hint">ไม่พบทริปที่ตรงกับคำพูด · ถ้าสร้างไว้แล้ว เลือกจากรายการนี้ได้เลย</div><div class="grp-row">${ex.map(t => `<button type="button" class="grp-chip trip" data-pick="${esc(t.id)}">${esc(t.icon || '✈️')} ${esc(t.name)}</button>`).join('')}</div>` : '';
@@ -2005,7 +2487,7 @@ function saveTripForm(){
   const trip = {name, icon: $('#tfIcon').value.trim() || '✈️', dest: $('#tfDest').value.trim(), cur,
     start, end, month: $('#tfMonth').value || (start ? start.slice(0,7) : ''),
     people: +$('#tfPeople').value || (split ? members.split(',').length : ''), budget: +$('#tfBudget').value || '',
-    estRate: cur !== 'THB' ? (+$('#tfRate').value || '') : '', split, members, status: tfEditing ? tfEditing.status || '' : '', note: tfEditing ? tfEditing.note || '' : ''};
+    estRate: cur !== 'THB' ? (+$('#tfRate').value || '') : '', split, members, status: tfEditing ? tfEditing.status || '' : '', note: $('#tfNote').value.trim().slice(0, 1000)};
   const wasEditing = !!tfEditing;
   const id = wasEditing ? tfEditing.id : newId();
   enqueue([op(wasEditing ? 'update' : 'add', 'trip', id, trip)]);
@@ -2034,8 +2516,8 @@ function offerCarry(trip){
 }
 function carry(from, to, cur, fx, rate){
   const thb = r2(fx * rate), date = todayStr();
-  enqueue([op('add', 'tlog', newId(), {trip:from.id, kind:'carry_out', date, thb, fx, cur, from:'', to:to.id, note:`ยกไปทริป ${to.name}`}),
-           op('add', 'tlog', newId(), {trip:to.id, kind:'carry_in', date, thb, fx, cur, from:from.id, to:'', note:`ยกมาจากทริป ${from.name}`})]);
+  enqueue([op('add', 'tlog', newId(), {trip:from.id, kind:'carry_out', date, thb, fx, cur, from:'', to:to.id, note:`ยกไปทริป ${to.name}`, acct:''}),
+           op('add', 'tlog', newId(), {trip:to.id, kind:'carry_in', date, thb, fx, cur, from:from.id, to:'', note:`ยกมาจากทริป ${from.name}`, acct:''})]);
   toast(`👛 ยก ${fxMoney(fx, cur)} ไปทริป “${to.name}” แล้ว (เรท ${rate.toFixed(4)})`);
   recalcPrompt(to, cur);
 }
@@ -2051,7 +2533,6 @@ function chooseTrip(list, hint){
   return new Promise(res => { chResolve = res; });
 }
 function closeChoose(v){ closeSheet('#chooseBg'); const r = chResolve; chResolve = null; if (r) r(v); }
-
 async function resolveTripRef(ref, intent){
   const all = sortedTrips();
   const byPlace = all.filter(t => tripMatches(t, ref));
@@ -2086,17 +2567,18 @@ function renderTripPage(){
   const days = t.start && t.end ? Math.round((parseD(t.end) - parseD(t.start)) / 864e5) + 1 : 0;
   const mem = membersOf(t);
   const heads = tripHeads(t);
-  const byCat = {}; txs.filter(x => x.type === 'expense').forEach(x => { const k = x.tcat || 'อื่นๆ'; byCat[k] = (byCat[k] || 0) + (+x.amount || 0); });
+  const byCat = {}; txs.filter(x => x.type === 'expense' && !isCo(x)).forEach(x => { const k = x.tcat || 'อื่นๆ'; byCat[k] = (byCat[k] || 0) + (+x.amount || 0); });
   const catRows = Object.entries(byCat).sort((a,b) => b[1]-a[1]);
-  const wallet = Object.values(walletOf(t));
-  // ช่องที่ 2: ทริปหารกับเพื่อน = เฉลี่ยต่อคนของทั้งกลุ่ม · ทริปปกติ = ไม่หาร (เราจ่ายทั้งหมด)
+  const wallet = Object.values(walletOf(t)).filter(w => w.inFx > 0 || w.spent > 0 || st !== 'past');
   const box2 = t.split
     ? `<div class="ms-box"><small>เฉลี่ยต่อคน</small><b>${money(Math.round(c.group / Math.max(heads,1)))}</b><small>ทั้งกลุ่ม ÷ ${heads}</small></div>`
     : `<div class="ms-box"><small>ผู้ร่วมทริป</small><b>${heads ? heads + ' คน' : '—'}</b><small>เราจ่ายทั้งหมด</small></div>`;
   let html = `<div class="muted small-t">${esc(tripDateLabel(t))}${days ? ` · ${days} วัน` : ''} · ${st === 'live' ? '🟢 กำลังเที่ยว' : st === 'upcoming' ? '🗓️ กำลังจะถึง' : '✅ ผ่านแล้ว'}${t.split ? ` · 🤝 ${esc(mem.join(', '))}` : ''} · สกุลเงิน ${esc(t.cur)}</div>
+  ${t.note ? `<div class="info-box" style="white-space:pre-wrap">${esc(t.note)}</div>` : ''}
   <div class="cat-row total" style="margin-top:10px">${icoHtml({i:'💸', c:'#06b6d4'})}<div class="cat-info"><div class="cat-top"><span>ค่าใช้จ่ายของเรา</span><span>${money(c.mine)}${+t.budget > 0 ? ` <span class="muted">/ ${money(t.budget)}</span>` : ''}</span></div>
     ${+t.budget > 0 ? budgetBar(c.mine, +t.budget) : ''}
-    ${t.split ? `<div class="cat-top muted" style="font-size:12px;margin-top:4px"><span>ยอดรวมทั้งกลุ่ม</span><span>${money(c.group)}</span></div>` : ''}</div></div>
+    ${t.split ? `<div class="cat-top muted" style="font-size:12px;margin-top:4px"><span>ยอดรวมทั้งกลุ่ม</span><span>${money(c.group)}</span></div>` : ''}
+    ${c.co ? `<div class="cat-top muted" style="font-size:12px;margin-top:4px"><span>🏢 ค่าใช้จ่ายบริษัทในทริป (ไม่นับรวม)</span><span class="amt co">${money(c.co)}</span></div>` : ''}</div></div>
   <div class="ms-grid">
     <div class="ms-box"><small>เฉลี่ย/วัน</small><b>${days ? money(Math.round(c.mine / days)) : '—'}</b></div>
     ${box2}
@@ -2128,28 +2610,42 @@ function renderTripPage(){
   html += items.length ? items.map(x => {
     if (!x._log) return txRowHtml(x, pend, true);
     const k = KIND[x.kind] || ['•', x.kind];
-    const detail = x.kind === 'settle' ? `${x.from} → ${x.to}` : `${fxMoney(x.fx, x.cur)} ↔ ${money(x.thb)}${+x.fx ? ` · เรท ${(x.thb / x.fx).toFixed(4)}` : ''}`;
+    const detail = x.kind === 'settle' ? `${x.from} → ${x.to}` : `${fxMoney(x.fx, x.cur)} ↔ ${money(x.thb)}${+x.fx ? ` · เรท ${(x.thb / x.fx).toFixed(4)}` : ''}${x.acct ? ' · ' + acctName(x.acct) : ''}`;
     return `<div class="tx">${icoHtml({i:k[0], c:'#06b6d4'})}<div class="tx-info"><div>${k[1]}${pend.has(x.id) ? ' <span class="badge wait">⏳</span>' : ''}</div><div>${esc(parseD(x.date).toLocaleDateString('th-TH',{day:'numeric', month:'short'}))} · ${esc(detail)}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
       <div class="amt neu">${x.kind === 'settle' ? money(x.thb) : fxMoney(x.fx, x.cur)}<small>ไม่นับเป็นรายจ่าย</small></div><button type="button" class="del" data-logdel="${esc(x.id)}" aria-label="ลบ">✕</button></div>`;
   }).join('') : '<div class="empty">ยังไม่มีรายการ</div>';
   $('#tpBody').innerHTML = html;
 }
 
-/* ================= กระเป๋าเงิน ================= */
+/* ================= กระเป๋าเงิน + รับคืนเงินยืม ================= */
 let W = null;
 function openWallet(mode, trip, pre){
   pre = pre || {};
   W = {mode, trip, pre};
+  const acctSel = (label) => S.accts.length ? `<label class="field">${label}<select id="wAcct"></select></label>` : '';
+  const dateF = `<label class="field">วันที่<input id="wDate" type="date" value="${pre.date || todayStr()}"></label>`;
+  if (mode === 'repay'){
+    $('#wTitle').textContent = '🤲 รับคืนเงินยืม';
+    const people = loanPeople().filter(p => loanOutstanding(p) > 0.5);
+    if (pre.person && !people.includes(pre.person)) people.unshift(pre.person);
+    $('#wBody').innerHTML = `<label class="field">ผู้ยืม<select id="wPerson">${people.map(p => `<option ${p === pre.person ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+      <div class="row2"><label class="field">จำนวน (บาท)<input id="wThb" type="number" inputmode="decimal" min="0" step="0.01" value="${pre.amount ?? ''}"></label>${dateF}</div>
+      ${acctSel('รับเข้าบัญชี')}<div class="info-box" id="wInfo"></div>
+      <div class="hint">รับคืนเงินยืมไม่นับเป็นรายรับ · ถ้าคืนครบ ระบบจะปิดยอดให้อัตโนมัติ</div>`;
+    if ($('#wAcct')) acctOptions($('#wAcct'), mainAcct(), {blank:'— ไม่ระบุ'});
+    $('#wSave').textContent = 'บันทึกรับคืน';
+    if (!pre.amount && people.length){ const v = loanOutstanding($('#wPerson').value); $('#wThb').value = v > 0 ? v : ''; }
+    updateWInfo(); openSheet('#wBg'); return;
+  }
   const tw = walletOf(trip);
   const cur = pre.cur && pre.cur !== 'THB' ? pre.cur : (trip.cur !== 'THB' ? trip.cur : (Object.keys(tw)[0] || 'USD'));
   const curSel = `<label class="field">สกุลเงิน<select id="wCur">${Object.keys(CURS).filter(c => c !== 'THB').map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c} · ${CURS[c].n}</option>`).join('')}</select></label>`;
-  const dateF = `<label class="field">วันที่<input id="wDate" type="date" value="${pre.date || todayStr()}"></label>`;
   let body = `<div class="hint">${esc(trip.icon || '✈️')} ${esc(trip.name)}</div>`;
   if (mode === 'exchange'){
     $('#wTitle').textContent = '💱 แลกเงิน (เติมกระเป๋า)';
     body += `<div class="row2"><label class="field">จ่ายไป (บาท)<input id="wThb" type="number" inputmode="decimal" min="0" step="0.01" value="${pre.thb ?? ''}"></label>
       <label class="field">ได้มา<input id="wFx" type="number" inputmode="decimal" min="0" step="0.01" value="${pre.fx ?? ''}"></label></div>
-      <div class="row2">${curSel}${dateF}</div><div class="info-box" id="wInfo"></div>
+      <div class="row2">${curSel}${dateF}</div>${acctSel('จ่ายจากบัญชี')}<div class="info-box" id="wInfo"></div>
       <div class="hint">การแลกเงิน <b>ไม่นับเป็นรายจ่าย</b> · ระบบจะตัดกระเป๋าเมื่อใช้จ่ายเป็นเงินสกุลนี้ และคิดเป็นบาทด้วยเรทเฉลี่ยของทริปนี้</div>`;
   } else if (mode === 'refund'){
     $('#wTitle').textContent = '↩️ แลกเงินคืนเป็นบาท';
@@ -2157,7 +2653,7 @@ function openWallet(mode, trip, pre){
     body += `<div class="row2">${curSel}${dateF}</div>
       <div class="row2"><label class="field">แลกคืน (เงินต่างประเทศ)<input id="wFx" type="number" inputmode="decimal" min="0" step="0.01" value="${pre.fx ?? r2(w.bal)}"></label>
       <label class="field">ได้เงินบาท<input id="wThb" type="number" inputmode="decimal" min="0" step="0.01" value="${pre.thb ?? ''}"></label></div>
-      <div class="info-box" id="wInfo"></div>`;
+      ${acctSel('รับเข้าบัญชี')}<div class="info-box" id="wInfo"></div>`;
   } else if (mode === 'carry'){
     $('#wTitle').textContent = '➡️ ยกเงินไปทริปอื่น';
     const w = tw[cur] || {bal:0};
@@ -2174,13 +2670,18 @@ function openWallet(mode, trip, pre){
       <div class="hint">การโอนคืนระหว่างเพื่อน <b>ไม่นับเป็นรายรับ/รายจ่าย</b> ใช้ปิดยอดค้างเท่านั้น</div>`;
   }
   $('#wBody').innerHTML = body;
+  if ($('#wAcct')) acctOptions($('#wAcct'), pre.acct || mainAcct(), {blank:'— ไม่ระบุ'});
   $('#wSave').textContent = mode === 'exchange' ? 'บันทึกการแลกเงิน' : mode === 'refund' ? 'บันทึกการแลกคืน' : mode === 'carry' ? 'ยกยอด' : 'บันทึกการโอน';
   updateWInfo(); openSheet('#wBg');
 }
 function updateWInfo(){
   if (!W || !$('#wInfo')) return;
   const thb = parseFloat(($('#wThb') || {}).value), fx = parseFloat(($('#wFx') || {}).value), cur = ($('#wCur') || {}).value;
-  if (W.mode === 'exchange'){
+  if (W.mode === 'repay'){
+    const p = $('#wPerson') ? $('#wPerson').value : '';
+    const out = loanOutstanding(p);
+    $('#wInfo').innerHTML = `ยอดค้างของ ${esc(p)} <b>${money(out)}</b>${thb > 0 ? ` → หลังรับคืน <b>${money(Math.max(0, r2(out - thb)))}</b>${out - thb <= 0.5 ? ' ✅ ปิดยอด' : ''}` : ''}`;
+  } else if (W.mode === 'exchange'){
     const w = walletOf(W.trip)[cur] || {inFx:0, inThb:0};
     $('#wInfo').innerHTML = thb > 0 && fx > 0 ? `เรทครั้งนี้ 1 ${cur} = ${(thb / fx).toFixed(4)} ฿<br>เรทเฉลี่ยใหม่ของทริป = ${((w.inThb + thb) / (w.inFx + fx)).toFixed(4)} ฿` : 'ใส่ยอดบาทที่จ่ายและยอดเงินที่ได้';
   } else if (W.mode === 'refund'){
@@ -2194,20 +2695,32 @@ function saveWallet(){
   const {mode, trip} = W;
   const date = ($('#wDate') || {}).value || todayStr();
   const cur = ($('#wCur') || {}).value;
+  const acct = ($('#wAcct') || {}).value || '';
   const thb = parseFloat(($('#wThb') || {}).value), fx = parseFloat(($('#wFx') || {}).value);
+  if (mode === 'repay'){
+    const person = $('#wPerson').value;
+    if (!person){ toast('ไม่มีผู้ยืมที่ค้างอยู่'); return; }
+    if (!(thb > 0)){ toast('ใส่จำนวนเงิน'); return; }
+    const left = r2(loanOutstanding(person) - thb);
+    const ops = [op('add', 'tx', newId(), {...BLANK_EXTRA, date, type:'income', category:REPAY_CAT, group:'รายรับอื่นๆ', amount:r2(thb), note:`${person} คืนเงิน`, source:'พิมพ์', acct, loan:person, loanSt: left <= 0.5 ? 'ปิดแล้ว' : 'ค้าง'})];
+    if (left <= 0.5) S.tx.filter(t => t.loan === person && loanOpen(t)).forEach(t => ops.push(op('update', 'tx', t.id, {...t, loanSt:'ปิดแล้ว'})));
+    enqueue(ops); closeSheet('#wBg');
+    toast(left <= 0.5 ? `✅ ${person} คืนครบแล้ว ปิดยอด` : `🤲 รับคืน ${money(thb)} · ${person} ค้างอีก ${money(left)}`);
+    return;
+  }
   if (mode === 'exchange'){
     if (!(thb > 0) || !(fx > 0)){ toast('ใส่ยอดบาทและยอดเงินที่ได้'); return; }
-    enqueue([op('add', 'tlog', newId(), {trip:trip.id, kind:'exchange', date, thb:r2(thb), fx:r2(fx), cur, from:'', to:'', note:''})]);
+    enqueue([op('add', 'tlog', newId(), {trip:trip.id, kind:'exchange', date, thb:r2(thb), fx:r2(fx), cur, from:'', to:'', note:'', acct})]);
     closeSheet('#wBg'); toast(`💱 เติมกระเป๋า ${fxMoney(fx, cur)} แล้ว` + offlineTag());
     recalcPrompt(trip, cur);
   } else if (mode === 'refund'){
     const w = walletOf(trip)[cur] || {bal:0, rate:null};
     if (!(fx > 0) || !(thb >= 0) || isNaN(thb)){ toast('ใส่ยอดที่แลกคืนและยอดบาทที่ได้'); return; }
     if (fx > w.bal + 0.01 && !confirm(`แลกคืน ${fxMoney(fx, cur)} มากกว่ายอดคงเหลือ ${fxMoney(w.bal, cur)} ต่อไหม?`)) return;
-    const ops = [op('add', 'tlog', newId(), {trip:trip.id, kind:'refund', date, thb:r2(thb), fx:r2(fx), cur, from:'', to:'', note:''})];
+    const ops = [op('add', 'tlog', newId(), {trip:trip.id, kind:'refund', date, thb:r2(thb), fx:r2(fx), cur, from:'', to:'', note:'', acct})];
     if (w.rate){
       const diff = r2(fx * w.rate - thb);
-      const base = {date, source:'ระบบ', trip:trip.id, tcat:'ส่วนต่างแลกเงิน', cur:'THB', fx:'', pay:'', payer:'', shares:'', est:false};
+      const base = {...BLANK_EXTRA, date, source:'ระบบ', trip:trip.id, tcat:'ส่วนต่างแลกเงิน', cur:'THB'};
       if (diff > 0.009) ops.push(op('add', 'tx', newId(), {...base, type:'expense', category:TRAVEL_CAT, group:groupOf(TRAVEL_CAT,'expense'), amount:diff, total:diff, note:`ขาดทุนจากแลกเงินคืน ${fxMoney(fx, cur)}`}));
       else if (diff < -0.009) ops.push(op('add', 'tx', newId(), {...base, type:'income', category:'รายรับอื่นๆ', group:'รายรับอื่นๆ', amount:-diff, total:-diff, note:`กำไรจากแลกเงินคืน ${fxMoney(fx, cur)}`}));
     }
@@ -2224,7 +2737,7 @@ function saveWallet(){
     const from = $('#wFrom').value, to = $('#wTo').value;
     if (from === to){ toast('ผู้โอนและผู้รับต้องเป็นคนละคน'); return; }
     if (!(thb > 0)){ toast('ใส่จำนวนเงิน'); return; }
-    enqueue([op('add', 'tlog', newId(), {trip:trip.id, kind:'settle', date, thb:r2(thb), fx:0, cur:'THB', from, to, note:''})]);
+    enqueue([op('add', 'tlog', newId(), {trip:trip.id, kind:'settle', date, thb:r2(thb), fx:0, cur:'THB', from, to, note:'', acct:''})]);
     closeSheet('#wBg'); toast(`💸 บันทึก ${from} โอนให้ ${to} ${money(thb)} แล้ว`);
   }
 }
@@ -2237,7 +2750,7 @@ function recalcPrompt(trip, cur){
     if (!confirm(`เรทเฉลี่ยของ ${cur} ตอนนี้ = ${r.rate.toFixed(4)} ฿\nปรับยอดบาทของรายการเงินสด/ยอดประมาณ ${changes.length} รายการให้ใช้เรทนี้ไหม?`)) return;
     enqueue(changes.map(c => {
       const sh = sharesOf(c.x, trip);
-      return op('update', 'tx', c.x.id, {...c.x, total:c.total, amount: trip.split ? myShare(c.total, trip, sh) : c.total, est: c.x.pay === 'card' ? true : r.est});
+      return op('update', 'tx', c.x.id, {...c.x, total:c.total, amount: trip.split && !isCo(c.x) ? myShare(c.total, trip, sh) : c.total, est: c.x.pay === 'card' ? true : r.est});
     }));
     toast(`🔄 ปรับยอด ${changes.length} รายการแล้ว`);
   }, 250);
@@ -2251,22 +2764,23 @@ function download(name, text, type){
 }
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function txCsv(list){
-  const head = ['วันที่','ประเภท','หมวดหลัก','หมวด','ทริป','หมวดทริป','จำนวนเงิน(ของเรา)','ยอดเต็ม(บาท)','สกุลเงิน','ยอดต่างประเทศ','วิธีจ่าย','ใครจ่าย','หารกับ','ยอดประมาณ','บันทึก','ช่องทาง'];
-  const rows = list.slice().sort((a,b) => a.date < b.date ? -1 : 1).map(t => [t.date, t.type === 'income' ? 'รายรับ' : 'รายจ่าย', gOf(t), t.category,
-    t.trip ? (tripById(t.trip) || {}).name || '' : '', t.tcat || '', t.amount, x_total(t), t.cur || '', t.fx ?? '', {cash:'เงินสด', card:'บัตร/โอน'}[t.pay] || '',
-    t.payer || '', t.shares || '', t.est ? 'ใช่' : '', t.note, t.source]);
+  const head = ['วันที่','ประเภท','หมวดหลัก','หมวด','จำนวนเงิน(ของเรา)','บัญชี','บัญชีปลายทาง','ทริป','หมวดทริป','ยอดเต็ม(บาท)','สกุลเงิน','ยอดต่างประเทศ','วิธีจ่าย','ใครจ่าย','หารกับ','ยอดประมาณ','สถานะเบิก','ผู้ยืม','สถานะยืม','บันทึก','ช่องทาง'];
+  const TY = {expense:'รายจ่าย', income:'รายรับ', transfer:'โอน'};
+  const rows = list.slice().sort((a,b) => a.date < b.date ? -1 : 1).map(t => [t.date, TY[t.type] || t.type, gOf(t), t.category, t.amount, acctName(t.acct), acctName(t.acct2),
+    t.trip ? (tripById(t.trip) || {}).name || '' : '', t.tcat || '', x_total(t), t.cur || '', t.fx ?? '', {cash:'เงินสด', card:'บัตร/โอน'}[t.pay] || '',
+    t.payer || '', t.shares || '', t.est ? 'ใช่' : '', t.claim || '', t.loan || '', t.loanSt || '', t.note, t.source]);
   return '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
 }
 function tripSummaryText(t){
   const c = tripCost(t.id), lines = [`${t.icon || '✈️'} ${t.name} (${tripDateLabel(t)})`, `ค่าใช้จ่ายของเรา ${money(c.mine)}${+t.budget > 0 ? ' / งบ ' + money(t.budget) : ''}`];
   if (t.split) lines.push(`ยอดรวมทั้งกลุ่ม ${money(c.group)}`);
-  const byCat = {}; tripTx(t.id).filter(x => x.type === 'expense').forEach(x => byCat[x.tcat || 'อื่นๆ'] = (byCat[x.tcat || 'อื่นๆ'] || 0) + +x.amount);
+  const byCat = {}; tripTx(t.id).filter(x => x.type === 'expense' && !isCo(x)).forEach(x => byCat[x.tcat || 'อื่นๆ'] = (byCat[x.tcat || 'อื่นๆ'] || 0) + +x.amount);
   Object.entries(byCat).sort((a,b) => b[1]-a[1]).forEach(([k, v]) => lines.push(`• ${k}: ${money(v)}`));
+  if (c.co) lines.push(`🏢 ค่าใช้จ่ายบริษัท (แยก): ${money(c.co)}`);
   for (const w of Object.values(walletOf(t))) if (w.inFx) lines.push(`👛 ${w.cur} คงเหลือ ${fxMoney(w.bal, w.cur)} (เรทเฉลี่ย ${w.rate ? w.rate.toFixed(4) : '-'})`);
   if (t.split){ const b = tripBalances(t); lines.push('🤝 สรุปการโอน:'); b.moves.forEach(m => lines.push(`• ${m.from} โอนให้ ${m.to} ${money(m.thb)}`)); if (!b.moves.length) lines.push('• เคลียร์ครบแล้ว'); }
   return lines.join('\n');
 }
-
 /* ================= เข้าใจคำพูด → การกระทำ ================= */
 function liveOn(){ const b = bannerTrip(); return b && b.on ? b.trip : null; }
 async function handleText(text){
@@ -2286,24 +2800,41 @@ async function handleText(text){
       if (trip === 'new') trip = await openTripForm({});
     }
     if (!trip || typeof trip !== 'object') return;
-    openWallet(rf ? 'refund' : 'exchange', trip, rf ? {thb:rf.thb ?? undefined, fx:rf.fx ?? undefined, cur:rf.cur} : {thb:ex.thb ?? undefined, fx:ex.fx ?? undefined, cur:ex.cur || trip.cur});
+    const ac = detectAccount(t);
+    openWallet(rf ? 'refund' : 'exchange', trip, rf ? {thb:rf.thb ?? undefined, fx:rf.fx ?? undefined, cur:rf.cur, acct: ac && ac.id} : {thb:ex.thb ?? undefined, fx:ex.fx ?? undefined, cur:ex.cur || trip.cur, acct: ac && ac.id});
     return;
   }
-  // 2) โอนคืนระหว่างเพื่อน
-  const splitTrips = sortedTrips().filter(x => x.split);
-  for (const tr of splitTrips){
+  // 2) โอนคืนระหว่างเพื่อนในทริป
+  for (const tr of sortedTrips().filter(x => x.split)){
     const s = parseSettle(t, membersOf(tr));
     if (s){ openWallet('settle', tr, s); return; }
   }
-  // 3) สร้างทริป
+  // 3) รับคืนเงินยืม / ให้ยืม
+  const rp = parseRepay(t, loanPeople());
+  if (rp){ openWallet('repay', null, rp); return; }
+  const ln = parseLend(t);
+  if (ln){
+    const ac = detectAccount(t);
+    const item = {...BLANK_EXTRA, type:'expense', category:LOAN_CAT, amount:ln.amount, note: stripAccount(ln.note, ac && ac.word), date:todayStr(), loan:ln.person, loanSt:'ค้าง', acct: ac ? ac.id : mainAcct(), raw:text};
+    if ($('#autoSave').checked && item.amount > 0){ const {raw, ...rest} = item; enqueue([op('add', 'tx', newId(), {...rest, group:'ให้คนอื่น', source:'เสียง/พิมพ์'})]); toast(`🤲 ให้ ${ln.person} ยืม ${money(item.amount)}` + offlineTag()); return; }
+    S.queue = []; S.qTotal = 1; openForm(item); return;
+  }
+  // 4) โอนระหว่างบัญชี
+  const xf = parseTransfer(t);
+  if (xf){
+    const item = {...BLANK_EXTRA, type:'transfer', category:xf.kind, amount:xf.amount, note:'', date:todayStr(), acct:xf.from, acct2:xf.to, raw:text};
+    if ($('#autoSave').checked && item.amount > 0){ const {raw, ...rest} = item; enqueue([op('add', 'tx', newId(), {...rest, group:'โอน', source:'เสียง/พิมพ์'})]); toast(`🔄 ${xf.kind} ${acctName(xf.from) || 'ภายนอก'} → ${acctName(xf.to) || 'ภายนอก'} ${money(item.amount)}` + offlineTag()); return; }
+    S.queue = []; S.qTotal = 1; openForm(item); return;
+  }
+  // 5) สร้างทริป
   const intent = parseTripIntent(t, today);
-  if (intent && !intent.hasMoney){
+  if (intent && !intent.hasMoney && !COMPANY_RE.test(t)){
     const existing = sortedTrips().filter(x => tripMatches(x, {dest:intent.dest, info:destInfo(intent.dest)}) && tripStatus(x) !== 'past' && (!intent.month || tripInTime(x, {year:+intent.month.slice(0,4), mi:+intent.month.slice(5)-1})));
     if (existing.length && !confirm(`มีทริป “${existing[0].name}” อยู่แล้ว\nกด OK เพื่อสร้างทริปใหม่ หรือ Cancel เพื่อเปิดทริปเดิม`)){ openTrip(existing[0].id); return; }
     await openTripForm(intent);
     return;
   }
-  // 4) รายจ่าย (อาจอยู่ในทริป)
+  // 6) รายจ่าย/รายรับ (อาจอยู่ในทริป / เป็นค่าใช้จ่ายบริษัท)
   const ref = findTripRef(t, today);
   let trip = null, body = t;
   if (ref && (ref.dest || ref.explicit)){
@@ -2318,24 +2849,30 @@ async function handleText(text){
   const live = trip && tripStatus(trip) === 'live';
   const mem = trip ? membersOf(trip) : [];
   const prepared = items.map(i => {
-    if (!trip) return i;
+    const ac = detectAccount(i.raw);
+    const acct = ac ? ac.id : mainAcct();
+    const co = COMPANY_RE.test(i.raw) || (ac && isCompanyAcct(ac.id));
+    const claim = co ? claimOf(i.raw, ac && isCompanyAcct(ac.id) ? CLAIM.D : CLAIM.R) : '';
+    const cleanNote = n => stripAccount(String(n || '').replace(COMPANY_WORDS, ' ').replace(/fleet\s*card|ฟลีท|ฟลีต/ig, ' ').replace(/\s+/g, ' ').trim(), ac && ac.word);
+    if (!trip){
+      if (co) return {...BLANK_EXTRA, type:'expense', category:companySubOf(i.raw), group:COMPANY, amount:i.amount, note:cleanNote(i.note), date:i.date, raw:i.raw, acct, claim};
+      return {...BLANK_EXTRA, type:i.type, category:i.category, amount:i.amount, note:cleanNote(i.note), date:i.date, raw:i.raw, acct};
+    }
     const cur = i.unit ? i.unit : (live && trip.cur ? trip.cur : 'THB');
-    const card = PAY_CARD.test(i.raw);
-    const sp = mem.length ? parseSplit(i.raw, mem) : null;
+    const card = PAY_CARD.test(i.raw) || !!ac;
+    const sp = mem.length && !co ? parseSplit(i.raw, mem) : null;
     const date = !i.explicitDate && tripStatus(trip) === 'past' ? (trip.start || (trip.month ? trip.month + '-01' : i.date)) : i.date;
     const p = {cur, fx: cur !== 'THB' ? i.amount : '', total: cur === 'THB' ? i.amount : NaN, pay: cur !== 'THB' ? (card ? 'card' : 'cash') : '',
-      payer: sp ? sp.payer : ME, shares: sp ? sp.shares : [], tcat: tripCatOf(i.raw, i.category)};
-    const tx = buildTripTx({date, note: stripTripWords(i.note, mem), source:'เสียง/พิมพ์'}, trip, p);
-    return tx ? {...tx, raw:i.raw, _ok:true} : {date, note: stripTripWords(i.note, mem), raw:i.raw, type:'expense', category:TRAVEL_CAT, trip:trip.id, tcat:p.tcat, cur, fx:p.fx, pay:p.pay, payer:p.payer, shares:p.shares, amount:'', total:''};
+      payer: sp ? sp.payer : ME, shares: sp ? sp.shares : [], tcat: tripCatOf(i.raw, i.category), acct, co, claim, raw:i.raw};
+    const note = cleanNote(stripTripWords(i.note, mem));
+    const tx = buildTripTx({date, note, source:'เสียง/พิมพ์'}, trip, p);
+    return tx ? {...tx, raw:i.raw, co, _ok:true} : {...BLANK_EXTRA, date, note, raw:i.raw, type:'expense', category:TRAVEL_CAT, trip:trip.id, tcat:p.tcat, cur, fx:p.fx, pay:p.pay, payer:p.payer, shares:p.shares, amount:'', total:'', acct, co, claim};
   });
   if ($('#autoSave').checked && prepared.every(i => trip ? i._ok : i.amount > 0)){
-    const list = prepared.map(i => {
-      if (trip){ const {raw, _ok, ...rest} = i; return {...rest, source:'เสียง/พิมพ์'}; }
-      return {date:i.date, type:i.type, category:i.category, group:groupOf(i.category, i.type), amount:i.amount, note:i.note, source:'เสียง/พิมพ์', trip:'', tcat:'', cur:'', fx:'', pay:'', payer:'', shares:'', total:'', est:false};
-    });
+    const list = prepared.map(i => { const {raw, _ok, co, ...rest} = i; return {...rest, group: rest.group || groupOf(rest.category, rest.type), source:'เสียง/พิมพ์'}; });
     enqueue(list.map(x => op('add', 'tx', newId(), x)));
     const al = budgetAlerts(list);
-    toast('✅ บันทึกแล้ว: ' + list.map(i => `${trip ? (TCAT.get(i.tcat) || {i:'✈️'}).i : catMeta(i.category).i} ${money(i.amount)}`).join(' · ') + (al ? ' · ' + al : '') + offlineTag(), 4000);
+    toast('✅ บันทึกแล้ว: ' + list.map(i => `${trip && !isCo(i) ? (TCAT.get(i.tcat) || {i:'✈️'}).i : catMeta(i.category).i} ${money(i.amount)}`).join(' · ') + (al ? ' · ' + al : '') + offlineTag(), 4000);
     return;
   }
   S.queue = prepared.slice(); S.qTotal = prepared.length;
@@ -2365,7 +2902,7 @@ function startMic(){
     $('#micBtn').classList.remove('on'); $('#quickText').placeholder = 'พิมพ์หรือพูด เช่น "ข้าว 50 กาแฟ 60"';
     rec = null;
     const v = $('#quickText').value.trim();
-    if (finalText.trim() && v) handleText(v);
+    if (finalText.trim() && v) handleText(v).catch(err => toast('เกิดข้อผิดพลาด: ' + err.message));
   };
   try { rec.start(); } catch(e){ rec = null; toast('เปิดไมค์ไม่ได้: ' + e.message); }
 }
@@ -2380,7 +2917,7 @@ function renderCfgInfo(){
   $('#cfgInfo').innerHTML = `สถานะ: ${navigator.onLine ? '🟢 ออนไลน์' : '📴 ออฟไลน์'} · ${isDemo() ? 'โหมดตัวอย่าง' : 'เชื่อม Google Sheets'}<br>
     รอซิงค์: <b>${q.length}</b> รายการ${q.length ? ' (อย่าล้างข้อมูลแอปจนกว่าจะซิงค์ หรือกด 💾 สำรองไว้ก่อน)' : ''}<br>
     ซิงค์ล่าสุด: ${last ? new Date(last).toLocaleString('th-TH') : '—'}<br>
-    ในเครื่อง: ${S.tx.length} รายการ · ${S.trips.length} ทริป · เปิดแบบแอป: ${standalone ? 'ใช่' : 'ไม่'}`;
+    ในเครื่อง: ${S.tx.length.toLocaleString('th-TH')} รายการ · ${S.trips.length} ทริป · ${S.accts.length} บัญชี · เปิดแบบแอป: ${standalone ? 'ใช่' : 'ไม่'}`;
   $('#pinBtn').textContent = jget(K.pin, null) ? '🔒 เปลี่ยน / ปิด PIN' : '🔒 ตั้ง PIN ล็อกแอป';
 }
 function openCfg(){ const c = cfg(); $('#cfgUrl').value = c.url || ''; $('#cfgKey').value = c.key || ''; renderCfgInfo(); openSheet('#cfgBg'); }
@@ -2389,23 +2926,23 @@ async function saveCfg(){
   const old = cfg();
   if (!url && !key){
     if (getQueue().length && !isDemo() && !confirm('ยังมีรายการรอซิงค์ ถ้าเปลี่ยนเป็นโหมดตัวอย่างรายการเหล่านี้จะหาย ยืนยัน?')) return;
-    localStorage.removeItem(K.cfg); localStorage.removeItem(K.data); jset(K.queue, []); localStorage.removeItem(K.synced);
-    closeSheet('#cfgBg'); setData({}); render(); sync(); return;
+    localStorage.removeItem(K.cfg); jset(K.queue, []); localStorage.removeItem(K.synced); localStorage.removeItem(K.since);
+    closeSheet('#cfgBg'); setData({}); saveLocal(); render(); sync(); return;
   }
   if (!/^https:\/\/script\.google(?:usercontent)?\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){ toast('URL ต้องเป็น https://script.google.com/macros/s/.../exec'); return; }
   if (key.length < 16){ toast('รหัสลับสั้นเกินไป'); return; }
   if (!navigator.onLine){ toast('📴 ต้องต่อเน็ตเพื่อทดสอบการเชื่อมต่อ'); return; }
   const btn = $('#cfgSave'); btn.disabled = true; btn.textContent = 'กำลังทดสอบ…';
   try {
-    await remote('getAll', [], {url, key});
-    if (old.url !== url){ if (isDemo()) jset(K.queue, []); localStorage.removeItem(K.data); setData({}); }
+    await remote('sync', [[], Date.now()], {url, key});
+    if (old.url !== url){ if (isDemo()) jset(K.queue, []); localStorage.removeItem(K.since); setData({}); saveLocal(); }
     jset(K.cfg, {url, key});
-    closeSheet('#cfgBg'); toast('✅ เชื่อมต่อสำเร็จ'); await sync({manual:true});
+    closeSheet('#cfgBg'); toast('✅ เชื่อมต่อสำเร็จ กำลังโหลดข้อมูล…'); await sync({manual:true});
   } catch(e){ toast('เชื่อมต่อไม่สำเร็จ: ' + (e.message || e), 5000); }
   finally { btn.disabled = false; btn.textContent = 'บันทึกและทดสอบการเชื่อมต่อ'; }
 }
 function backupAll(){
-  const data = {app:'ledger', v:6, exported:new Date().toISOString(), data:{tx:S.tx, trips:S.trips, tlogs:S.tlogs, budgets:S.budgets, recurring:S.rec}, queue:getQueue(), learned:learned()};
+  const data = {app:'ledger', v:7, exported:new Date().toISOString(), data:{tx:S.tx, trips:S.trips, tlogs:S.tlogs, accts:S.accts, budgets:S.budgets, recurring:S.rec}, queue:getQueue(), learned:learned()};
   download(`ledger-backup-${todayStr()}.json`, JSON.stringify(data), 'application/json');
   toast('💾 ดาวน์โหลดไฟล์สำรองแล้ว (ไม่มี API KEY ในไฟล์)');
 }
@@ -2417,7 +2954,7 @@ function restoreFrom(file){
       if (j.app !== 'ledger' || !j.data) throw new Error('ไม่ใช่ไฟล์สำรองของแอปนี้');
       const qn = (j.queue || []).length;
       if (!confirm(`กู้คืนข้อมูลจากไฟล์ ${j.exported ? new Date(j.exported).toLocaleString('th-TH') : ''}?\n• ${j.data.tx.length} รายการ · ${(j.data.trips || []).length} ทริป\n• รายการที่ค้างซิงค์ในไฟล์ ${qn} รายการ จะถูกส่งขึ้น Google Sheets`)) return;
-      if (isDemo()) jset(K.demo, {tx:j.data.tx, trips:j.data.trips || [], tlogs:j.data.tlogs || [], budgets:j.data.budgets || {}, rec:j.data.recurring || []});
+      if (isDemo()) jset(K.demo, {tx:j.data.tx, trips:j.data.trips || [], tlogs:j.data.tlogs || [], accts:j.data.accts || [], budgets:j.data.budgets || {}, rec:j.data.recurring || []});
       const q = getQueue(); const keys = new Set(q.map(o => o.op + o.id));
       jset(K.queue, q.concat((j.queue || []).filter(o => !keys.has(o.op + o.id))));
       setData(j.data); applyOps(S, getQueue()); saveLocal();
@@ -2507,6 +3044,7 @@ on('#settingsBtn', 'click', openCfg);
 on('#cfgClose', 'click', () => closeSheet('#cfgBg'));
 on('#cfgSave', 'click', saveCfg);
 on('#syncNowBtn', 'click', () => sync({manual:true}));
+on('#fullReloadBtn', 'click', () => { if (confirm('โหลดข้อมูลทั้งหมดจาก Google Sheets ใหม่?\n(ใช้เมื่อลบแถวในชีตเอง หรือข้อมูลในแอปไม่ตรงกับชีต)')){ closeSheet('#cfgBg'); sync({full:true, manual:true}); } });
 on('#expCsvBtn', 'click', () => { download(`ledger-${todayStr()}.csv`, txCsv(S.tx)); toast('📊 ดาวน์โหลด CSV แล้ว (เปิดด้วย Excel / Google Sheets ได้)'); });
 on('#backupBtn', 'click', backupAll);
 on('#restoreBtn', 'click', () => $('#restoreFile').click());
@@ -2522,7 +3060,8 @@ const rowKey = (e, fn) => { const r = e.target.closest('.cat-row[data-cat]'); if
 on('#catList', 'click', e => { const tr = e.target.closest('[data-trip]'); if (tr) return openTrip(tr.dataset.trip); rowKey(e, catRowClick); });
 on('#catList', 'keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); rowKey(e, catRowClick); } });
 const taxFilter = n => { S.view = 'year'; setFilter(n); };
-for (const [id, fn] of [['#budgetList', setFilter], ['#taxList', taxFilter]]){
+const coFilter = () => { S.filterCat = COMPANY; S.catGroup = null; render(); $('#listCard').scrollIntoView({behavior:'smooth', block:'start'}); };
+for (const [id, fn] of [['#budgetList', setFilter], ['#taxList', taxFilter], ['#coList', coFilter]]){
   on(id, 'click', e => rowKey(e, fn));
   on(id, 'keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); rowKey(e, fn); } });
 }
@@ -2531,7 +3070,7 @@ const openEdit = el => { const t = S.tx.find(x => x.id === el.dataset.edit); if 
 on('#txList', 'click', e => { const r = e.target.closest('[data-edit]'); if (r) openEdit(r); });
 on('#txList', 'keydown', e => { const r = e.target.closest('[data-edit]'); if (r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openEdit(r); } });
 let searchT;
-on('#searchBox', 'input', e => { clearTimeout(searchT); searchT = setTimeout(() => { S.q = e.target.value.slice(0, 60); renderList(S.tx.filter(t => inPeriod(t.date))); }, 150); });
+on('#searchBox', 'input', e => { clearTimeout(searchT); searchT = setTimeout(() => { S.q = e.target.value.slice(0, 60); renderList(S.tx.filter(t => inPeriod(t.date))); }, 200); });
 on('#searchClear', 'click', () => { $('#searchBox').value = ''; S.q = ''; render(); });
 on('#sendBtn', 'click', () => { const v = $('#quickText').value.trim(); if (v) handleText(v).catch(err => toast('เกิดข้อผิดพลาด: ' + err.message)); else $('#quickText').focus(); });
 on('#quickText', 'keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#sendBtn').click(); } });
@@ -2543,22 +3082,44 @@ on('#tripBanner', 'click', e => {
   if (b.dataset.banner === 'open') return openTrip(bt.trip.id);
   const off = jget(K.tripOff, {}); if (bt.on) off[bt.trip.id] = todayStr(); else delete off[bt.trip.id]; jset(K.tripOff, off); renderBanner();
 });
+// บัญชี / เบิก / ให้ยืม
+on('#acctAddBtn', 'click', () => openAcct(null));
+on('#acctList', 'click', e => { const r = e.target.closest('[data-acct]'); if (r) openAcct(r.dataset.acct); });
+on('#acClose', 'click', () => closeSheet('#acBg'));
+on('#acSave', 'click', saveAcct);
+on('#acAdjBtn', 'click', adjustAcct);
+on('#acInfo', 'click', e => { if (e.target.closest('#acShow') && acEditing){ closeSheet('#acBg'); $('#searchBox').value = acEditing.name; S.q = acEditing.name; render(); $('#listCard').scrollIntoView({behavior:'smooth'}); } });
+on('#claimBtn', 'click', openClaim);
+on('#clClose', 'click', () => closeSheet('#clBg'));
+on('#clList', 'change', updateClaimSum);
+on('#clAll', 'click', () => { document.querySelectorAll('#clList input').forEach(i => i.checked = true); updateClaimSum(); });
+on('#clNone', 'click', () => { document.querySelectorAll('#clList input').forEach(i => i.checked = false); updateClaimSum(); });
+on('#clSave', 'click', saveClaim);
+on('#loanList', 'click', e => { const b = e.target.closest('[data-repay]'); if (b) openWallet('repay', null, {person:b.dataset.repay}); });
+// ฟอร์มรายการ
 on('#addBtn', 'click', () => { S.queue = []; S.qTotal = 0; const lt = liveOn(); openForm(lt ? {type:'expense', category:TRAVEL_CAT, amount:'', note:'', date:todayStr(), trip:lt.id, cur:lt.cur, tcat:'อาหาร/เครื่องดื่ม'} : null); });
 on('#closeSheet', 'click', closeForm);
 on('#typeSeg', 'click', e => { const b = e.target.closest('button'); if (b) setFormType(b.dataset.t); });
 on('#tripPick', 'click', e => { const b = e.target.closest('[data-tp]'); if (b) setFormTrip(b.dataset.tp); });
-on('#grpRow', 'click', e => { const b = e.target.closest('.grp-chip'); if (!b) return; S.form.group = b.dataset.g; S.form.category = b.dataset.g; renderPicker(); });
-on('#catGrid', 'click', e => { const b = e.target.closest('.cat-opt'); if (!b) return; S.form.category = b.dataset.c; renderPicker(); });
+on('#grpRow', 'click', e => { const b = e.target.closest('.grp-chip'); if (!b) return; S.form.group = b.dataset.g; S.form.category = b.dataset.g; S.form.claim = ''; renderPicker(); });
+on('#catGrid', 'click', e => { const b = e.target.closest('.cat-opt'); if (!b) return; S.form.category = b.dataset.c; renderPicker(); if (b.dataset.c === LOAN_CAT) setTimeout(() => $('#fLoan').focus(), 50); });
 on('#tcatGrid', 'click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; S.form.tcat = b.dataset.tc; renderPicker(); });
+on('#claimSeg', 'click', e => { const b = e.target.closest('[data-cl]'); if (!b) return; S.form.claim = b.dataset.cl; renderPicker(); });
+on('#fCo', 'change', e => { S.form.co = e.target.checked; renderPicker(); });
+on('#fAcct', 'change', e => { S.form.acct = e.target.value; if (gOf({category:S.form.category, type:S.form.type}) === COMPANY && isCompanyAcct(S.form.acct)){ S.form.claim = CLAIM.D; renderPicker(); } });
+on('#fFrom', 'change', e => S.form.acct = e.target.value);
+on('#fTo', 'change', e => S.form.acct2 = e.target.value);
 on('#fCur', 'change', e => { S.form.cur = e.target.value; S.form.thbDirty = false; renderPicker(); });
 on('#paySeg', 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.form.pay = b.dataset.p; renderPicker(); });
 on('#payerRow', 'click', e => { const b = e.target.closest('[data-payer]'); if (!b) return; S.form.payer = b.dataset.payer; renderPicker(); });
 on('#shareRow', 'click', e => { const b = e.target.closest('[data-share]'); if (!b) return; const m = b.dataset.share; const s = new Set(S.form.shares); if (s.has(m)){ if (s.size > 1) s.delete(m); } else s.add(m); S.form.shares = membersOf(tripById(S.form.trip)).filter(x => s.has(x)); renderPicker(); });
 on('#fAmount', 'input', updateThb);
 on('#fThb', 'input', () => { S.form.thbDirty = true; updateThb(); });
+on('#fNote', 'input', updateNoteCnt);
 on('#fDate', 'change', updateRecLabel);
 on('#saveBtn', 'click', () => saveForm().catch(err => toast('บันทึกไม่สำเร็จ: ' + err.message)));
 on('#deleteBtn', 'click', deleteCurrent);
+// งบ / รายการประจำ
 on('#budgetBtn', 'click', openBudget);
 on('#budgetClose', 'click', () => closeSheet('#budgetBg'));
 on('#budgetForm', 'input', updateBudgetTotal);
@@ -2572,6 +3133,7 @@ on('#recList', 'click', async e => {
   try { S.rec = await api('deleteRecurring', r.id); saveLocal(); render(); toast('ยกเลิกรายการประจำแล้ว'); }
   catch(err){ toast('ไม่สำเร็จ: ' + (err.message || err)); }
 });
+// ทริป
 on('#tripAddBtn', 'click', () => openTripForm({}));
 on('#tripList', 'click', e => { const r = e.target.closest('[data-trip]'); if (r) openTrip(r.dataset.trip); });
 on('#tfClose', 'click', () => closeTripForm(null));
@@ -2596,20 +3158,24 @@ on('#tpBody', 'click', e => {
   const ld = e.target.closest('[data-logdel]');
   if (ld){ const l = S.tlogs.find(x => x.id === ld.dataset.logdel); if (l && confirm('ลบรายการนี้ออกจากกระเป๋า?')){ enqueue([op('delete', 'tlog', l.id)]); if (l.kind === 'exchange' || l.kind === 'carry_in') recalcPrompt(t, l.cur); } return; }
   const a = e.target.closest('[data-tp]'); if (!a) return;
-  if (a.dataset.tp === 'add'){ S.queue = []; S.qTotal = 0; openForm({type:'expense', category:TRAVEL_CAT, amount:'', note:'', date: tripStatus(t) === 'past' ? (t.start || todayStr()) : todayStr(), trip:t.id, cur: tripStatus(t) === 'live' ? t.cur : 'THB', tcat:'อื่นๆ'}); }
+  if (a.dataset.tp === 'add'){ S.queue = []; S.qTotal = 0; openForm({type:'expense', category:TRAVEL_CAT, amount:'', note:'', date: tripStatus(t) === 'past' ? (t.start || (t.month ? t.month + '-01' : todayStr())) : todayStr(), trip:t.id, cur: tripStatus(t) === 'live' ? t.cur : 'THB', tcat:'อื่นๆ'}); }
   else if (a.dataset.tp === 'edit') openTripForm({...t});
   else if (a.dataset.tp === 'csv'){ download(`trip-${t.name}-${todayStr()}.csv`, txCsv(tripTx(t.id))); toast('📤 ดาวน์โหลด CSV แล้ว'); }
   else if (a.dataset.tp === 'copy'){ const s = tripSummaryText(t); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast('📋 คัดลอกสรุปแล้ว ส่งให้เพื่อนได้เลย'), () => prompt('คัดลอกข้อความนี้', s)); }
 });
 on('#wClose', 'click', () => closeSheet('#wBg'));
 on('#wBody', 'input', updateWInfo);
-on('#wBody', 'change', e => { if (e.target.id === 'wCur' && W && W.mode === 'refund'){ const w = walletOf(W.trip)[e.target.value]; $('#wFx').value = w ? r2(w.bal) : ''; } updateWInfo(); });
+on('#wBody', 'change', e => {
+  if (e.target.id === 'wCur' && W && W.mode === 'refund'){ const w = walletOf(W.trip)[e.target.value]; $('#wFx').value = w ? r2(w.bal) : ''; }
+  if (e.target.id === 'wPerson'){ const v = loanOutstanding(e.target.value); $('#wThb').value = v > 0 ? v : ''; }
+  updateWInfo();
+});
 on('#wSave', 'click', saveWallet);
-for (const [id, fn] of [['#sheetBg', closeForm], ['#budgetBg', () => closeSheet('#budgetBg')], ['#cfgBg', () => closeSheet('#cfgBg')], ['#tripBg', () => { closeSheet('#tripBg'); S.tripPage = null; }], ['#tfBg', () => closeTripForm(null)], ['#chooseBg', () => closeChoose(undefined)], ['#wBg', () => closeSheet('#wBg')]])
+for (const [id, fn] of [['#sheetBg', closeForm], ['#budgetBg', () => closeSheet('#budgetBg')], ['#cfgBg', () => closeSheet('#cfgBg')], ['#tripBg', () => { closeSheet('#tripBg'); S.tripPage = null; }], ['#tfBg', () => closeTripForm(null)], ['#chooseBg', () => closeChoose(undefined)], ['#wBg', () => closeSheet('#wBg')], ['#acBg', () => closeSheet('#acBg')], ['#clBg', () => closeSheet('#clBg')]])
   on(id, 'click', e => { if (e.target === $(id)) fn(); });
 $('#autoSave').checked = localStorage.getItem(K.auto) === '1';
 on('#autoSave', 'change', e => localStorage.setItem(K.auto, e.target.checked ? '1' : '0'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pinState){ for (const id of ['#wBg','#chooseBg','#tfBg']) if ($(id).classList.contains('show')){ $(id).click(); return; } closeForm(); closeSheet('#budgetBg'); closeSheet('#cfgBg'); closeSheet('#tripBg'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pinState){ for (const id of ['#wBg','#chooseBg','#tfBg','#acBg','#clBg']) if ($(id).classList.contains('show')){ $(id).click(); return; } closeForm(); closeSheet('#budgetBg'); closeSheet('#cfgBg'); closeSheet('#tripBg'); } });
 
 window.addEventListener('online', () => { updateStatus(); toast('🟢 กลับมาออนไลน์ กำลังซิงค์…'); sync(); });
 window.addEventListener('offline', () => { updateStatus(); toast('📴 ออฟไลน์ – บันทึกได้ตามปกติ'); });
@@ -2620,14 +3186,13 @@ if (window.Chart){
   Chart.defaults.font.family = "'Prompt', system-ui, sans-serif";
   Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
 }
-(function init(){
+(async function init(){
   if (jget(K.pin, null)) showLock('unlock');
-  if (!localStorage.getItem(K.data) && localStorage.getItem('pwa_data')){
-    const old = jget('pwa_data', {}); setData(old); saveLocal();
-    const oq = jget('pwa_queue', []); if (oq.length) jset(K.queue, oq.map(o => o.op === 'add' ? op('add', 'tx', o.tx.id, o.tx) : op(o.op, 'tx', o.id, o.tx)));
+  if (localStorage.getItem('pwa_queue')){
+    const oq = jget('pwa_queue', []); if (oq.length) jset(K.queue, getQueue().concat(oq.map(o => o.op === 'add' ? op('add', 'tx', o.tx.id, o.tx) : op(o.op, 'tx', o.id, o.tx))));
     localStorage.removeItem('pwa_queue');
   }
-  const local = jget(K.data, null);
+  const local = await loadLocal().catch(() => null);
   if (local) setData(local);
   render(); renderLearn(); updateStatus();
   if (new URLSearchParams(location.search).get('add') === '1') setTimeout(() => $('#quickText').focus(), 300);
