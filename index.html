@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#6d5efc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="บัญชี">
-<title>บัญชีของฉัน</title>
+<meta name="apple-mobile-web-app-title" content="Sloth Money">
+<title>Sloth Money</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -239,7 +239,7 @@ button{font-family:inherit}
 <div class="wrap">
   <header class="hero">
     <div class="topbar">
-      <div><div class="title">💸 บัญชีของฉัน</div>
+      <div><div class="title">🦥 Sloth Money</div>
         <div class="sub"><span id="syncStatus">กำลังโหลด…</span><button type="button" class="pill" id="netPill" hidden></button><button type="button" class="pill warn" id="queuePill" hidden></button></div></div>
       <div class="top-btns">
         <button class="icon-btn" id="settingsBtn" type="button" aria-label="ตั้งค่า">⚙️</button>
@@ -523,7 +523,7 @@ button{font-family:inherit}
     <div class="sec-t">🔒 ความปลอดภัย</div>
     <button type="button" class="secondary" id="pinBtn">ตั้ง PIN ล็อกแอป</button>
     <button type="button" class="secondary" id="installBtn" hidden>📲 ติดตั้งแอปลงหน้าจอหลัก</button>
-    <div class="hint" style="text-align:center">เวอร์ชัน 7.1</div>
+    <div class="hint" style="text-align:center">เวอร์ชัน 7.2</div>
   </div>
 </div>
 
@@ -1269,8 +1269,14 @@ function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 2800);
 }
-function openSheet(id){ $(id).classList.add('show'); }
-function closeSheet(id){ $(id).classList.remove('show'); }
+function topZ(){ let z = 49; document.querySelectorAll('.sheet-bg.show').forEach(el => { z = Math.max(z, +el.style.zIndex || 50); }); return z; }
+function openSheet(id){ const el = $(id); el.style.zIndex = Math.min(topZ() + 1, 89); el.classList.add('show'); if (id === '#sheetBg') setTimeout(snapForm, 0); }
+function closeSheet(id){ const el = $(id); el.classList.remove('show'); el.style.zIndex = ''; }
+function topSheet(){ let best = null, z = -1; document.querySelectorAll('.sheet-bg.show').forEach(el => { const v = +el.style.zIndex || 50; if (v >= z){ z = v; best = el; } }); return best; }
+let formSnap = '';
+const formState = () => [$('#fAmount').value, $('#fNote').value, $('#fDate').value, $('#fThb').value].join('|');
+function snapForm(){ formSnap = formState(); }
+function formDirty(){ if (!$('#sheetBg').classList.contains('show')) return false; const cur = formState(); if (!S.form.id && ($('#fAmount').value || $('#fNote').value.trim())) return true; return cur !== formSnap; }
 
 /* ================= ที่เก็บในเครื่อง (IndexedDB) ================= */
 const IDB = {
@@ -2189,7 +2195,7 @@ function tripChoices(cur){
 }
 function renderTripPick(){
   const f = S.form;
-  const chips = [`<button type="button" class="grp-chip ${!f.trip ? 'on' : ''}" data-tp="">— ไม่อยู่ในทริป</button>`]
+  const chips = [`<button type="button" class="grp-chip ${!f.trip ? 'on' : ''}" data-tp="">🏠 Daily</button>`]
     .concat(f.type === 'expense' ? tripChoices(f.trip).map(t => `<button type="button" class="grp-chip trip ${f.trip === t.id ? 'on' : ''}" data-tp="${esc(t.id)}">${esc(t.icon || '✈️')} ${esc(t.name)}</button>`) : [])
     .concat(f.type === 'expense' ? [`<button type="button" class="grp-chip" data-tp="+">＋ ทริปใหม่</button>`] : []);
   $('#tripPick').innerHTML = chips.join('');
@@ -3233,8 +3239,26 @@ on('#wBody', 'change', e => {
   updateWInfo();
 });
 on('#wSave', 'click', saveWallet);
-for (const [id, fn] of [['#sheetBg', closeForm], ['#budgetBg', () => closeSheet('#budgetBg')], ['#cfgBg', () => closeSheet('#cfgBg')], ['#tripBg', () => { closeSheet('#tripBg'); S.tripPage = null; }], ['#tfBg', () => closeTripForm(null)], ['#chooseBg', () => closeChoose(undefined)], ['#wBg', () => closeSheet('#wBg')], ['#acBg', () => closeSheet('#acBg')], ['#clBg', () => closeSheet('#clBg')]])
-  on(id, 'click', e => { if (e.target === $(id)) fn(); });
+const CLOSERS = {'#sheetBg': closeForm, '#budgetBg': () => closeSheet('#budgetBg'), '#cfgBg': () => closeSheet('#cfgBg'), '#tripBg': () => { closeSheet('#tripBg'); S.tripPage = null; }, '#tfBg': () => closeTripForm(null), '#chooseBg': () => closeChoose(undefined), '#wBg': () => closeSheet('#wBg'), '#acBg': () => closeSheet('#acBg'), '#clBg': () => closeSheet('#clBg')};
+for (const [id, fn] of Object.entries(CLOSERS)) on(id, 'click', e => { if (e.target === $(id)) fn(); });
+/* ---- ปัดย้อนกลับ (Back) ---- */
+let exitArmed = 0;
+function pushGuard(){ history.pushState({guard:1}, ''); }
+window.addEventListener('popstate', () => {
+  if (pinState){ if (pinState.mode !== 'unlock') hideLock(); pushGuard(); return; }
+  const top = topSheet();
+  if (top){
+    const id = '#' + top.id;
+    if (id === '#sheetBg' && formDirty() && !confirm('ทิ้งรายการที่ยังไม่บันทึก?')){ pushGuard(); return; }
+    (CLOSERS[id] || (() => closeSheet(id)))();
+    pushGuard(); return;
+  }
+  if (S.catGroup || S.filterCat){ S.catGroup = null; S.filterCat = null; render(); pushGuard(); return; }
+  if (window.scrollY > 40){ window.scrollTo({top:0, behavior:'smooth'}); pushGuard(); return; }
+  if (Date.now() - exitArmed < 2000){ history.back(); return; }
+  exitArmed = Date.now(); toast('ปัดอีกครั้งเพื่อออก', 2000); pushGuard();
+});
+history.replaceState({base:1}, ''); pushGuard();
 $('#autoSave').checked = localStorage.getItem(K.auto) === '1';
 on('#autoSave', 'change', e => localStorage.setItem(K.auto, e.target.checked ? '1' : '0'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pinState){ for (const id of ['#wBg','#chooseBg','#tfBg','#acBg','#clBg']) if ($(id).classList.contains('show')){ $(id).click(); return; } closeForm(); closeSheet('#budgetBg'); closeSheet('#cfgBg'); closeSheet('#tripBg'); } });

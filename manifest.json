@@ -1,7 +1,7 @@
 {
-  "name": "บัญชีของฉัน – รายรับรายจ่าย",
-  "short_name": "บัญชี",
-  "description": "บันทึกรายรับรายจ่ายด้วยการพิมพ์หรือพูด มีทริปและกระเป๋าเงินต่างประเทศ ใช้ได้แม้ไม่มีเน็ต ซิงค์กับ Google Sheets",
+  "name": "Sloth Money",
+  "short_name": "Sloth Money",
+  "description": "บันทึกรายรับรายจ่ายแบบคนขี้เกียจ แค่พูดก็จดให้ มีบัญชี ทริป ค่าใช้จ่ายบริษัท ใช้ได้แม้ไม่มีเน็ต ซิงค์กับ Google Sheets",
   "lang": "th", "id": "./", "start_url": "./?source=pwa", "scope": "./",
   "display": "standalone", "orientation": "portrait",
   "background_color": "#6d5efc", "theme_color": "#6d5efc",
